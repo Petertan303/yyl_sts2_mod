@@ -160,7 +160,7 @@
   "YYL_STS2_MOD-OFFERING.title": "Feeding",
   "YYL_STS2_MOD-OFFERING.description": "Give ALL [gold]Nailong[/gold] {Block:diff()} [gold]Block[/gold]. Gain {QiPer:diff()} [gold]Qi[/gold] per Nailong, and {Energy:energyIcons()}.",
   "YYL_STS2_MOD-FIVE_THUNDER_LAW.title": "Five Thunder Law",
-  "YYL_STS2_MOD-FIVE_THUNDER_LAW.description": "Deal {Damage:diff()} damage to all enemies, hitting {Repeat:diff()} times in total (+1 hit per additional enemy). If you have [gold]Golden Aegis[/gold], consume 1 stack and each hit deals {Bonus:diff()} more damage.",
+  "YYL_STS2_MOD-FIVE_THUNDER_LAW.description": "Deal {Damage:diff()} damage to all enemies {Repeat:diff()} times each, +1 hit per enemy for each additional enemy. If you have [gold]Golden Aegis[/gold], consume 1 stack and each hit deals {Bonus:diff()} more damage.",
   "YYL_STS2_MOD-SHENG_WANG.title": "Flourish and Wane",
   "YYL_STS2_MOD-SHENG_WANG.description": "Choose 1 card in your hand: its {energyPrefix:energyIcons(1)} cost is 1 less this combat. This card's {energyPrefix:energyIcons(1)} cost is 1 more this combat.",
   "YYL_STS2_MOD-SHENG_WANG.selectionScreenPrompt": "Choose 1 card in your hand to reduce its cost",

@@ -138,7 +138,7 @@
   "YYL_STS2_MOD-SHI_QI.title": "食炁",
   "YYL_STS2_MOD-SHI_QI.description": "消耗{QiCost:diff()}点[gold]炁[/gold]，造成{Damage:diff()}点伤害。若此牌[gold]击杀[/gold]了敌人，获得{QiRefund:diff()}点[gold]炁[/gold]。",
   "YYL_STS2_MOD-FIVE_THUNDER_LAW.title": "五雷正法",
-  "YYL_STS2_MOD-FIVE_THUNDER_LAW.description": "对所有敌人造成{Damage:diff()}点伤害，共命中{Repeat:diff()}次（每多一名敌人，多命中1次）。若有[gold]金光护体[/gold]，消耗1层，每段伤害提高{Bonus:diff()}点。",
+  "YYL_STS2_MOD-FIVE_THUNDER_LAW.description": "对所有敌人各造成{Damage:diff()}点伤害{Repeat:diff()}次，每多一名敌人，对每个敌人的命中次数+1。若有[gold]金光护体[/gold]，消耗1层，每段伤害提高{Bonus:diff()}点。",
   "YYL_STS2_MOD-GONG_TONG_SHOU_LIE.title": "共同狩猎",
   "YYL_STS2_MOD-GONG_TONG_SHOU_LIE.description": "指定一名队友，该队友攻击[gold]奶龙[/gold]时造成的伤害翻倍。",
   "YYL_STS2_MOD-YIN_SHA.title": "冰蚕寒功",
