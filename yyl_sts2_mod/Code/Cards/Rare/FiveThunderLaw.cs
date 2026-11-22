@@ -25,12 +25,11 @@ namespace yyl_sts2_mod.Code.Cards.Rare;
 ///         结算顺序同掌心雷: 先攻击 (吃到加成), 后消耗金光护体。
 ///     </para>
 ///     <para>
-///         ★2026-11-22 用户定调(含同日修正): AOE 基准 {Repeat} 次, 每多一名敌人
-///         **每个敌人**都多挨 1 次 —— 1 敌各 5 下 / 2 敌各 6 下 / 3 敌各 7 下 …
-///         (曾误实现成"总命中 {Repeat}+(敌人数−1) 再均分", 出现 3 敌 3+2+2 的不均,
-///         已按用户口径修正为每敌相同次数)。
-///         ⚠ CommonActions.CardAttack 对 AllEnemies 卡会忽略传入 enemy 自动打全体,
-///         所以这里必须用 DamageCmd.Attack + Targeting(enemy) 精确指定单体, 否则循环会翻倍。
+///         ★2026-11-22 用户定调(含两次修正): 这是**群伤**(一次命令打全体), 不是逐个目标打。
+///         段数 N = 基准 {Repeat} + (敌人数−1) —— 1 敌 5 / 2 敌 6 / 3 敌 7 …,
+///         每个敌人各挨 N 下。用单次 AttackCommand + TargetingAllOpponents 实现。
+///         ⚠ 旧版 CommonActions.CardAttack 配 foreach，因它对 AllEnemies 卡忽略传入 enemy
+///         自动打全体，循环会按敌人数翻倍；本版单次调用避开该坑。
 ///     </para>
 /// </summary>
 [Pool(typeof(yyl_sts2_modCardPool))]
@@ -57,29 +56,26 @@ public sealed class FiveThunderLaw(
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var enemies = (CombatState?.HittableEnemies ?? [])
-            .Where(e => e != null && e.IsHittable)
-            .ToList();
-        if (enemies.Count == 0) return;
+        var combatState = CombatState;
+        if (combatState == null) return;
+        var enemyCount = combatState.HittableEnemies.Count(e => e != null && e.IsHittable);
+        if (enemyCount == 0) return;
 
-        // ★AOE 基准 Repeat 次, 每多一名敌人**每个敌人**都多挨 1 次:
-        //   1 敌各 5 / 2 敌各 6 / 3 敌各 7 … (每个敌人命中数相同, 群攻不挑人)。
-        var hits = DynamicVars.Repeat.IntValue + enemies.Count - 1;
+        // ★真正的群伤: 一次 AttackCommand + TargetingAllOpponents, 而不是 foreach 逐目标。
+        //   段数 N = 基准 Repeat + (敌人数−1): 1 敌 5 / 2 敌 6 / 3 敌 7 …
+        //   引擎的 WithHitCount(N) 在群攻下 = 每一轮打全体, 共 N 轮 → 每个敌人各挨 N 下。
+        //   ⚠ 旧版用 CommonActions.CardAttack 配 foreach: 它对 AllEnemies 卡会忽略传入 enemy
+        //     自动打全体, 循环 N 次就等于全体打 N 轮 → 翻倍。这里单次调用避开该坑。
+        var hits = DynamicVars.Repeat.IntValue + enemyCount - 1;
         var damage = DynamicVars["Damage"].IntValue + (Owner.HasPower<GoldenAegis>() ? 1 : 0);
 
-        foreach (var enemy in enemies)
-        {
-            if (enemy == null || !enemy.IsHittable) continue;
-            // 用 DamageCmd + Targeting(单体): CommonActions.CardAttack 对 AllEnemies 卡
-            // 会忽略传入 enemy 自动打全体, 循环会按敌人数翻倍 (SkyFire 曾踩过此坑)。
-            await DamageCmd.Attack(damage)
-                .FromCard(this, cardPlay)
-                .Targeting(enemy)
-                .WithHitCount(hits)
-                .WithValueProp(ValueProp.Move)
-                .WithHitFx("vfx/vfx_attack_lightning")
-                .Execute(choiceContext);
-        }
+        await DamageCmd.Attack(damage)
+            .FromCard(this, cardPlay)
+            .TargetingAllOpponents(combatState)
+            .WithHitCount(hits)
+            .WithValueProp(ValueProp.Move)
+            .WithHitFx("vfx/vfx_attack_lightning")
+            .Execute(choiceContext);
 
         // 攻击结算完再消耗 1 层金光护体。
         if (Owner.HasPower<GoldenAegis>())
