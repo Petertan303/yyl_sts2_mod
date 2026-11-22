@@ -95,7 +95,7 @@
   "YYL_STS2_MOD-SHENG_SHENG_BU_XIE.title": "Endless Renewal",
   "YYL_STS2_MOD-SHENG_SHENG_BU_XIE.description": "Deal {CalculatedDamage:diff()} damage.\nDeal {ExtraDamage:diff()} more damage for every 3 [gold]Qi[/gold] gained this combat.",
   "YYL_STS2_MOD-FREE_FLOW.title": "Free Flow",
-  "YYL_STS2_MOD-FREE_FLOW.description": "Lose {QiLoss:diff()} [gold]Qi[/gold]. Draw {Cards:diff()} cards.",
+  "YYL_STS2_MOD-FREE_FLOW.description": "Lose {QiLoss:diff()} [gold]Qi[/gold]. Draw {Cards:diff()} cards. Exhaust any [gold]Curse[/gold] and [gold]Status[/gold] cards drawn.",
   "YYL_STS2_MOD-DENG_SHI.title": "Glare",
   "YYL_STS2_MOD-DENG_SHI.description": "Deal {Damage:diff()} damage. The damage your next Attack deals to that enemy is [blue]doubled[/blue].",
   "YYL_STS2_MOD-GOLDEN_WARD_CARD.title": "Golden Aegis Source",
@@ -160,7 +160,7 @@
   "YYL_STS2_MOD-OFFERING.title": "Feeding",
   "YYL_STS2_MOD-OFFERING.description": "Give ALL [gold]Nailong[/gold] {Block:diff()} [gold]Block[/gold]. Gain {QiPer:diff()} [gold]Qi[/gold] per Nailong, and {Energy:energyIcons()}.",
   "YYL_STS2_MOD-FIVE_THUNDER_LAW.title": "Five Thunder Law",
-  "YYL_STS2_MOD-FIVE_THUNDER_LAW.description": "Deal {Damage:diff()} damage to all enemies {Repeat:diff()} times. If you have [gold]Golden Aegis[/gold], consume 1 stack and each hit deals {Bonus:diff()} more damage.",
+  "YYL_STS2_MOD-FIVE_THUNDER_LAW.description": "Deal {Damage:diff()} damage to all enemies, hitting {Repeat:diff()} times in total (+1 hit per additional enemy). If you have [gold]Golden Aegis[/gold], consume 1 stack and each hit deals {Bonus:diff()} more damage.",
   "YYL_STS2_MOD-SHENG_WANG.title": "Flourish and Wane",
   "YYL_STS2_MOD-SHENG_WANG.description": "Choose 1 card in your hand: its {energyPrefix:energyIcons(1)} cost is 1 less this combat. This card's {energyPrefix:energyIcons(1)} cost is 1 more this combat.",
   "YYL_STS2_MOD-SHENG_WANG.selectionScreenPrompt": "Choose 1 card in your hand to reduce its cost",
@@ -204,7 +204,7 @@
   "YYL_STS2_MOD-SNAKE_FLOWER_BITE.title": "Snake Flower Bite",
   "YYL_STS2_MOD-SNAKE_FLOWER_BITE.description": "Deal {PetDamage:diff()} damage 3 times. Apply 2 [gold]Weak[/gold].",
   "YYL_STS2_MOD-LA_SHANG.title": "Internal Injury",
-  "YYL_STS2_MOD-LA_SHANG.description": "If this card is in your hand at the end of the turn, lose {HpLoss:diff()} HP.",
+  "YYL_STS2_MOD-LA_SHANG.description": "Gain {Energy:energyIcons()} when played. If this card is in your hand at the end of the turn, lose {HpLoss:diff()} HP.",
 
 
   "YYL_STS2_MOD-SNAKE_FLOWER.title": "Snake Flower",
