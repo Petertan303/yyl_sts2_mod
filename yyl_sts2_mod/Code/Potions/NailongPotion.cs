@@ -27,6 +27,15 @@ namespace yyl_sts2_mod.Code.Potions;
 /// </summary>
 public sealed class NailongPotion : yyl_sts2_modPotion
 {
+    // ★2026-12-02: 自定义药水图标 (圆瓶 + 鲜黄内容物), 参考原版火焰药水构图。
+    //   三张图由 tools/gen_nailong_potion_icon.py 生成, 各自带 .import。
+    public override string CustomPackedImagePath =>
+        "res://yyl_sts2_mod/images/potions/nailong_potion.png";
+    public override string CustomPackedOutlinePath =>
+        "res://yyl_sts2_mod/images/potions/outline/nailong_potion_outline.png";
+    public override string CustomLargeImagePath =>
+        "res://yyl_sts2_mod/images/potions/big/nailong_potion.png";
+
     public override PotionRarity Rarity => PotionRarity.Common;
 
     public override PotionUsage Usage => PotionUsage.CombatOnly;
