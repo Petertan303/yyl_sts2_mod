@@ -40,19 +40,16 @@ public class GoldenAegis : yylPowerModel
     private decimal _maxStacksUsedThisPeriod;
     private decimal _draftStacksUsed;
 
-    public override Task BeforeDamageReceived(
-        PlayerChoiceContext ctx, Creature target, decimal amount, ValueProp props,
-        Creature? dealer, CardModel? cardSource)
-    {
-        if (target == Owner) _draftStacksUsed = 0m;
-        return Task.CompletedTask;
-    }
+    // ★2026-11-29 重写记账方式: 旧版用 BeforeDamageReceived 清草稿 + AfterDamageReceived
+    //   入账, 但引擎当前调用顺序是 ModifyHpLostAfterOstyLate(写草稿) → BeforeDamageReceived
+    //   (清草稿) → AfterDamageReceived(读草稿=0), 导致账本永远是 0、金光从不扣层 (实测日志证实)。
+    //   改用引擎专门的 AfterModifyingHpLostAfterOsty —— 它在减伤修正之后立即触发, 草稿此时还在。
+    //   不再覆写 Before/AfterDamageReceived (留空会让引擎误调, 干脆删掉)。
 
-    public override Task AfterDamageReceived(
-        PlayerChoiceContext ctx, Creature target, DamageResult result, ValueProp props,
-        Creature? dealer, CardModel? cardSource)
+    /// <summary>减伤修正刚结束时确认草稿入账 (引擎原生通知钩子, 紧跟 ModifyHpLostAfterOstyLate)。</summary>
+    public override Task AfterModifyingHpLostAfterOsty()
     {
-        if (target == Owner)
+        if (_draftStacksUsed > 0)
         {
             // 多段命中只记「单次用层数」的最大值，不累加。
             _maxStacksUsedThisPeriod = Math.Max(_maxStacksUsedThisPeriod, _draftStacksUsed);
@@ -120,7 +117,7 @@ public class GoldenAegis : yylPowerModel
         // 本次命中实际动用的层数 = ceil(实际抵消的掉血 / 每层减伤)，供玩家回合开始结算。
         // 守势下 perStack 为 2 / 3：挡 3 点只动用 1 层，结算时也只掉 1 层。
         // perStack 恒 >= 1（基础 1 + 守势层数），不会除零；prevented 为 0 时 ceil 也是 0。
-        // 草稿取 max：若引擎把多段伤害并进同一笔 Before/After，仍只记最大的那一段。
+        // 草稿取 max：若引擎把多段伤害并进同一笔修正，仍只记最大的那一段。
         var prevented = amount - reduced;
         _draftStacksUsed = Math.Max(_draftStacksUsed, Math.Ceiling(prevented / perStack));
         return reduced;

@@ -1,0 +1,5 @@
+{
+  "YYL_STS2_MOD-NAILONG_POTION.title": "Nailong Potion",
+  "YYL_STS2_MOD-NAILONG_POTION.description": "If the target has a [gold]Nailong[/gold] mark, gain 2 Energy. Otherwise, apply the matching [gold]Nailong[/gold] mark based on your starting relic ([gold]Inner Demon[/gold] for the Big Jar).",
+  "YYL_STS2_MOD-NAILONG_POTION.selectionScreenPrompt": "Choose 1 target"
+}

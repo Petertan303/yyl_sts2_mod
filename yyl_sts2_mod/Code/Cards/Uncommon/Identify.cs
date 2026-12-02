@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using BaseLib.Abstracts;
+using BaseLib.Extensions;
 using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -14,7 +15,7 @@ namespace yyl_sts2_mod.Code.Cards.Uncommon;
 /// <summary>
 ///     指认: **0 费技能**, 选择一个目标 ——
 ///     <list type="bullet">
-///         <item>目标<b>已带奶龙标记</b>(普通奶龙或心魔) → 获得 1 → 2 点能量。</item>
+///         <item>目标<b>已带奶龙标记</b>(普通奶龙或心魔) → 获得 3 → 5 点能量 (2026-11-23 起一次性消耗)。</item>
 ///         <item>目标<b>未带标记</b> → 按你持有的初始遗物, 为其施加对应的奶龙标记
 ///             (黄桃罐头 → 奶龙; 大瓶黄桃罐头 → 心魔)。</item>
 ///     </list>
@@ -49,7 +50,10 @@ public sealed class Identify(
 {
     public Identify() : this(1, CardType.Skill, CardRarity.Uncommon, TargetType.AnyEnemy)
     {
-        WithEnergy(2, 1);
+        // ★2026-11-23 用户定调: 改成一次性大爆发 —— 1 费得 3 → 5 能量并消耗,
+        //   对标原版 Forgotten Ritual(1 费 +3 能量, 消耗); 这样唯一可复用的加费牌只剩散炁。
+        WithEnergy(3, 2);
+        WithKeyword(CardKeyword.Exhaust);
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

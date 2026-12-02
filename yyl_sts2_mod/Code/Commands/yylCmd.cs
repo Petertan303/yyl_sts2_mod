@@ -31,7 +31,10 @@ public class yylCmd
     public static void LoseHp(Creature creature, decimal amount)
     {
         if (creature == null || amount <= 0) return;
-        LoseHpInternalMethod?.Invoke(creature, new object[] { amount, default(ValueProp) });
+        // ★引擎更新后 LoseHpInternal 签名由 (Decimal, ValueProp) 改为 (Decimal, Boolean):
+        //   第二参 true = 只算结果不真扣血(伤害管线用), false = 真正扣血 —— 失血必须传 false。
+        //   旧的 default(ValueProp) 会抛 ArgumentException 冻结战斗 (2026-11-28 实测)。
+        LoseHpInternalMethod?.Invoke(creature, new object[] { amount, false });
     }
     public static async Task<CardModel?> GiveCard<T>(Player player,
         PileType pileType,

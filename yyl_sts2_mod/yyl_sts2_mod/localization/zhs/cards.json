@@ -48,7 +48,7 @@
   "YYL_STS2_MOD-QI_TRANSMUTE.title": "炁化金光",
   "YYL_STS2_MOD-QI_TRANSMUTE.description": "失去{QiLoss:diff()}点[gold]炁[/gold]，获得{GoldenAegis:diff()}层[gold]金光护体[/gold]与{Block:diff()}点[gold]格挡[/gold]。",
   "YYL_STS2_MOD-OPENING.title": "破绽",
-  "YYL_STS2_MOD-OPENING.description": "给予{VulnerablePower:diff()}层[gold]易伤[/gold]与{WeakPower:diff()}层[gold]虚弱[/gold]。",
+  "YYL_STS2_MOD-OPENING.description": "失去{QiLoss:diff()}点[gold]炁[/gold]，给予{VulnerablePower:diff()}层[gold]易伤[/gold]与{WeakPower:diff()}层[gold]虚弱[/gold]。",
   "YYL_STS2_MOD-RELAX_TENDON.title": "舒筋",
   "YYL_STS2_MOD-RELAX_TENDON.description": "随机移除自身{Cards:diff()}层负面状态，将其转移给目标敌人。",
   "YYL_STS2_MOD-GATHER_MIGHT.title": "蓄势",

@@ -85,14 +85,17 @@ public partial class MainFile : Node
         }
     }
 
-    /*  ★游戏版本守卫 (2026-11-15 迁移到 v0.113.1): v0.113.0 把血条/交互 API 整组重命名
+    /*  ★游戏版本守卫 (2026-12-02 迁移到 v0.114.0): v0.113.0 把血条/交互 API 整组重命名
         (ToggleIsInteractable → SetIsInteractable、IsHealthBarVisible → IsInteractable),
         AfterDeath 增加 CardModel 参数, 引擎 SingletonModel 被删除、BaseLib 基类随之改为 AbstractModel;
         v0.113.1 又把 AttackCommand.Execute 的伤害结算改走
         CreatureCmd.Damage(IEnumerable<DamageTargetData>, ...) 新重载 (太极重定向补丁已同步覆盖)。
-        版本不符时旧 API 解析失败会让战斗房间创建中断 (角色站位错乱、敌人不显示、进战斗卡死)。
+        ★v0.114.0 (11-25 引擎更新): Creature.LoseHpInternal 第 2 参由 ValueProp 改为 bool
+        (yylCmd.LoseHp 已修), 且伤害 hook 调用顺序变化导致金光三段式记账失效 (已改用
+        AfterModifyingHpLostAfterOsty)。版本不符时旧 API 解析失败会让战斗房间创建中断
+        (角色站位错乱、敌人不显示、进战斗卡死)。
         启动时读游戏根目录 release_info.json, 版本不符就打醒目错误。 */
-    private const string SupportedGameVersion = "v0.113.1";
+    private const string SupportedGameVersion = "v0.114.0";
 
     private static void CheckGameVersion()
     {

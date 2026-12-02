@@ -85,6 +85,8 @@ public static class GlowRegistry
         [typeof(SkyFire)] = c => GetQi(c) <= 0, // 天火: 无炁 → 完全无伤害 (它用 GetQi>0 而非 QiLoss)
         // 食炁用 QiCost 变量 (非 QiLoss), 单列判据
         [typeof(ShiQi)] = c => !HasVarEnough(c, "QiCost"),
+        // 破绽: 2026-11-23 起耗 1 炁, 炁不足则整张牌无效 → 红警示。
+        [typeof(Opening)] = NotEnoughQi,
         // 炁化金光用 QiLoss=1, 但效果含格挡/护体, 无炁则全无
         [typeof(QiTransmute)] = NotEnoughQi,
     };

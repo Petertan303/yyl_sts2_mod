@@ -53,7 +53,7 @@
   "YYL_STS2_MOD-RELAX_TENDON.title": "Loosen Tendons",
   "YYL_STS2_MOD-RELAX_TENDON.description": "Randomly remove {Cards:diff()} of your own debuffs and transfer them to the target enemy.",
   "YYL_STS2_MOD-OPENING.title": "Opening",
-  "YYL_STS2_MOD-OPENING.description": "Apply {VulnerablePower:diff()} [gold]Vulnerable[/gold] and {WeakPower:diff()} [gold]Weak[/gold].",
+  "YYL_STS2_MOD-OPENING.description": "Lose {QiLoss:diff()} [gold]Qi[/gold]. Apply {VulnerablePower:diff()} [gold]Vulnerable[/gold] and {WeakPower:diff()} [gold]Weak[/gold].",
   "YYL_STS2_MOD-CLEAR_MIND.title": "Pure Mind",
   "YYL_STS2_MOD-CLEAR_MIND.description": "Gain {Block:diff()} [gold]Block[/gold]. You cannot be afflicted with debuffs this turn.",
   "YYL_STS2_MOD-QI_BURST.title": "Qi Burst",

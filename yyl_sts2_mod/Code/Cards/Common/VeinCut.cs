@@ -14,7 +14,7 @@ using yyl_sts2_mod.Code.Powers;
 namespace yyl_sts2_mod.Code.Cards.Common;
 
 /// <summary>
-///     截脉: 1 费白卡, 造成 3 点伤害, 给予 2 → 3 层虚弱, 消耗。
+///     截脉: 0 费白卡 (★2026-11-23 由 1 费下调), 造成 3 点伤害, 给予 2 → 3 层虚弱, 消耗。
 ///     与引雷 (易伤 + 消耗) 对称的另一半; 压成纯虚弱赋能件, 伤害仅作添头。
 /// </summary>
 [Pool(typeof(yyl_sts2_modCardPool))]
@@ -26,7 +26,7 @@ public sealed class VeinCut(
     bool shouldShowInCardLibrary = true)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
-    public VeinCut() : this(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+    public VeinCut() : this(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
     {
         WithDamage(3, 0);
         WithPower<WeakPower>(2, 1);

@@ -34,8 +34,9 @@ public sealed class BurnQi(
         // 6 点炁固定不升级；升级改为多抽 2 张 (WithCards 第 2 个参数 = 升级增量)。
         WithPower<Qi>(6, 0);
         WithCards(3, 2);
-        // 自伤代价 (卡面用)
-        WithCalculatedDamage("HpLoss", 3, (_, _) => 0m, 0, 0, 0);
+        // 自伤代价 (卡面用)。★2026-11-23: 原用 WithCalculatedDamage, 其 {HpLoss:diff()}
+        //   在战斗内会随状态重算显示、与"固定扣 3 血"不符; 改普通 DynamicVar, 卡面恒为 3。
+        WithVar("HpLoss", 3, 0);
         // ★启动卡需要"一次性爆发"的仪式感 —— 补上消耗关键字。
         //   文档一直按"消耗、失6血"记载，但代码此前既无 Exhaust、代价也只有 3，
         //   导致它实际是张可反复使用的平淡运转件。现在代价保持 3，只补消耗。
