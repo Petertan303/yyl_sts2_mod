@@ -13,7 +13,8 @@ namespace yyl_sts2_mod.Code.Cards.Uncommon;
 
 /// <summary>
 ///     太极: 2 费, 失去 2 点炁, 本回合你和队友受到的敌方攻击转移给一名随机敌人。
-///     基础消耗, 升级后不消耗 (2026-11-17 用户定调)。
+///     ★2026-12-10 用户定调: 基础不消耗, 升级后附加"保留"(Retain) 词条。
+///     (旧版 2026-11-17 是"基础消耗/升级移除消耗", 已作废。)
 ///     <para>
 ///         机制化 AoE / 防御 (设计笔记 §6-②): 借力打力, 以彼之道还施彼身。
 ///         转移由 <see cref="Powers.TaiChiMark" /> + Harmony 前缀
@@ -36,10 +37,12 @@ public sealed class TaiChi(
 {
     public TaiChi() : this(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
-        // ★2026-11-17 用户定调: 2 费 2 炁, 基础消耗、升级后移除消耗。
+        // ★2026-12-10 用户定调: 2 费 2 炁不变; 关键词改为基础不消耗、升级后附加保留(Retain)。
+        //   旧版是"基础消耗 / 升级移除消耗"(2026-11-17), 现改为可循环 + 升级可囤:
+        //   太极从"用完即弃的应急牌"变成"可攥在手里等敌人重击的战略防御"。
         WithPower<TaiChiMark>(1);
         WithPower<Qi>("QiLoss", 2, 0); // 恒定耗 2 炁 (不随升级变化)
-        WithKeyword(CardKeyword.Exhaust, UpgradeType.Remove); // 消耗; 升级后不消耗
+        WithKeyword(CardKeyword.Retain, UpgradeType.Add); // 不消耗; 升级后附加保留
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

@@ -21,7 +21,8 @@ using yyl_sts2_mod.Code.Utils;
 namespace yyl_sts2_mod.Code.Cards.Token;
 
 /// <summary>
-///     「蛇花咬」: 1 费, 蛇花小姐对一名敌人造成 7(→8) 点伤害 3 次, 并给予 2 层虚弱。
+///     「蛇花咬」: 1 费, 蛇花小姐对一名敌人造成 7(→8) 点伤害 3 次,
+///     并给予 2 层虚弱 + 2 层脆弱 (★2026-12-10 还原原版蛇花 debuff, 此前只有虚弱)。
 ///     <para>
 ///         ★伤害来源是<b>蛇花小姐</b>而不是玩家 —— 走 <c>AttackCommand.FromMonster</c>,
 ///         因此这段伤害<b>不经过炁增伤</b>(炁只放大玩家自己的输出)。
@@ -58,6 +59,12 @@ public sealed class SnakeFlowerBite(
 
     /// <summary>虚弱层数 (升级不变)。</summary>
     public const decimal WeakAmount = 2m;
+
+    /// <summary>
+    ///     脆弱层数 (升级不变)。★2026-12-10: 还原原版蛇花的 debuff —— 2 层虚弱 + 2 层脆弱。
+    ///     脆弱 = FrailPower (Debuff), 使目标获得的格挡 ×0.75; 只影响持有者自己的格挡获取。
+    /// </summary>
+    public const decimal FrailAmount = 2m;
 
     protected override void OnUpgrade() =>
         DynamicVars["PetDamage"].UpgradeValueBy(UpgradeDamageBonus);
@@ -110,7 +117,12 @@ public sealed class SnakeFlowerBite(
                 await cmd.Execute(choiceContext);
             }
 
+            // ★2026-12-10: 还原原版蛇花 debuff —— 2 层虚弱 + 2 层脆弱。
             await PowerCmd.Apply<WeakPower>(choiceContext, target, WeakAmount, pet, this);
+            await PowerCmd.Apply<FrailPower>(choiceContext, target, FrailAmount, pet, this);
+            MainFile.Logger.Info(
+                $"[yyl_sts2_mod][蛇花咬] 目标={target?.GetType().Name ?? "null"} 施加虚弱={WeakAmount} 脆弱={FrailAmount} " +
+                $"实际(虚弱={target?.GetPower<WeakPower>()?.Amount ?? -1m}, 脆弱={target?.GetPower<FrailPower>()?.Amount ?? -1m})");
         }
         catch (Exception ex)
         {

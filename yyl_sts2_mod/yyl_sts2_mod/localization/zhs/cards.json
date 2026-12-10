@@ -190,7 +190,7 @@
   "YYL_STS2_MOD-LA_SHANG.title": "内伤",
   "YYL_STS2_MOD-LA_SHANG.description": "打出时获得{Energy:energyIcons()}。若回合结束时这张牌在你手中，失去{HpLoss:diff()}点生命。",
   "YYL_STS2_MOD-SNAKE_FLOWER_BITE.title": "蛇花咬",
-  "YYL_STS2_MOD-SNAKE_FLOWER_BITE.description": "造成{PetDamage:diff()}点伤害3次。给予2层[gold]虚弱[/gold]。",
+  "YYL_STS2_MOD-SNAKE_FLOWER_BITE.description": "造成{PetDamage:diff()}点伤害3次。给予2层[gold]虚弱[/gold]与2层[gold]脆弱[/gold]。",
   "YYL_STS2_MOD-REBIRTH_THREE.title": "逆生三重",
   "YYL_STS2_MOD-REBIRTH_THREE.description": "进入[gold]逆生三重[/gold]。",
   "YYL_STS2_MOD-REBIRTH_TWO.title": "逆生二重",

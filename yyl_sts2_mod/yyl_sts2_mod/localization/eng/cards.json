@@ -202,7 +202,7 @@
   "YYL_STS2_MOD-REBIRTH_THREE.title": "Reverse Life III",
   "YYL_STS2_MOD-REBIRTH_THREE.description": "Enter [gold]Reverse Life III[/gold].",
   "YYL_STS2_MOD-SNAKE_FLOWER_BITE.title": "Snake Flower Bite",
-  "YYL_STS2_MOD-SNAKE_FLOWER_BITE.description": "Deal {PetDamage:diff()} damage 3 times. Apply 2 [gold]Weak[/gold].",
+  "YYL_STS2_MOD-SNAKE_FLOWER_BITE.description": "Deal {PetDamage:diff()} damage 3 times. Apply 2 [gold]Weak[/gold] and 2 [gold]Frail[/gold].",
   "YYL_STS2_MOD-LA_SHANG.title": "Internal Injury",
   "YYL_STS2_MOD-LA_SHANG.description": "Gain {Energy:energyIcons()} when played. If this card is in your hand at the end of the turn, lose {HpLoss:diff()} HP.",
 
