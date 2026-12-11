@@ -30,15 +30,19 @@ public sealed class SnakeFlowerGuard : yylPowerModel
 
     public override bool ShouldPlayVfx => false;
 
+    // ★v0.115 引擎新增 DamagePreviewTiming 参数, 必须带上否则 override 失效。
     public override decimal ModifyHpLostAfterOsty(
         Creature target,
         decimal amount,
         ValueProp props,
         Creature? dealer,
-        CardModel? cardSource)
+        CardModel? cardSource,
+        DamagePreviewTiming previewTiming)
     {
         try
         {
+            // ★previewTiming 仅用于匹配 v0.115 新签名; 引擎原生 power 在本钩子不检查它,
+            //   故不加守卫(真实掉血 timing 未必是 None)。
             // 只处理打在蛇花小姐身上的、带来源的攻击伤害。
             if (target != Owner) return amount;
             if (amount <= 0m) return amount;

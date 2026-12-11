@@ -93,9 +93,12 @@ public partial class MainFile : Node
         ★v0.114.0 (11-25 引擎更新): Creature.LoseHpInternal 第 2 参由 ValueProp 改为 bool
         (yylCmd.LoseHp 已修), 且伤害 hook 调用顺序变化导致金光三段式记账失效 (已改用
         AfterModifyingHpLostAfterOsty)。版本不符时旧 API 解析失败会让战斗房间创建中断
+        ★v0.115.0 (12-11 引擎更新): ModifyHpLost 全链路新增 DamagePreviewTiming 参数,
+        AbstractModel.ModifyHpLostAfterOsty(Late) 由 5 参变 6 参 —— 金光减伤/蛇花护体
+        两个 override 已同步补参, 否则 override 失效导致金光不减伤不扣层。
         (角色站位错乱、敌人不显示、进战斗卡死)。
         启动时读游戏根目录 release_info.json, 版本不符就打醒目错误。 */
-    private const string SupportedGameVersion = "v0.114.0";
+    private const string SupportedGameVersion = "v0.115.0";
 
     private static void CheckGameVersion()
     {

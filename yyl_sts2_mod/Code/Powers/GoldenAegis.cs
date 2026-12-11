@@ -95,13 +95,19 @@ public class GoldenAegis : yylPowerModel
     //   TungstenRod / BufferPower 同款阶段): 伤害 → 格挡 → 表观掉血(下限1) → 本钩子,
     //   在这里可以减到 0。
     //   代价: 敌方意图预览不再显示金光减免后的数字 (钨合金棍同款行为)。
+    // ★v0.115 引擎新增 DamagePreviewTiming 参数 (ModifyHpLost 全链路), 必须带上否则 override 失效。
     public override decimal ModifyHpLostAfterOstyLate(
         Creature target,
         decimal amount,
         ValueProp props,
         Creature? dealer,
-        CardModel? cardSource)
+        CardModel? cardSource,
+        DamagePreviewTiming previewTiming)
     {
+        // ★previewTiming 只用于匹配 v0.115 新签名; 引擎原生 BufferPower 在本钩子里
+        //   也不检查它 (实测 IL), 故不加守卫 —— 真实掉血的 timing 未必是 None,
+        //   贸然过滤会让金光永不减伤。预览保护仍由 AfterModifyingHpLostAfterOsty 的
+        //   草稿机制承担 (预览不写草稿)。
         if (target != Owner || props.HasFlag(ValueProp.Unpowered))
             return amount;
 
