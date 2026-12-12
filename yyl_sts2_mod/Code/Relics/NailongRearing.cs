@@ -17,7 +17,7 @@ namespace yyl_sts2_mod.Code.Relics;
 
 /// <summary>
 ///     养龙 (稀有遗物): 每击杀一个[奶龙], 本遗物 +1 层 (最多 20 层);
-///     每层使你对[奶龙]造成的伤害 <b>+5%</b> (乘法), 满层 20 层 = +100%。
+///     每层使你对[奶龙]造成的伤害 <b>+3%</b> (乘法), 满层 20 层 = +60%。★2026-12-12 由 +5% 下调。
 ///     <para>
 ///         [2026-09-26 调整] 原为"每层固定 +1 点伤害"，改为百分比乘法 ——
 ///         固定加法在后期大伤害牌面前几乎无感，改成乘法后层数才真正产生成长体感。
@@ -41,8 +41,8 @@ public sealed class NailongRearing : yylRelicModel, IModifyDamageMultiplicative
     /// <summary>层数上限。</summary>
     public const int MaxStacks = 20;
 
-    /// <summary>每层对奶龙的伤害加成：每层 +5%（满 20 层 = 伤害翻倍）。</summary>
-    public const decimal PercentPerStack = 0.05m;
+    /// <summary>每层对奶龙的伤害加成：每层 +3%（满 20 层 = +60%）。★2026-12-12 由 5% 下调。</summary>
+    public const decimal PercentPerStack = 0.03m;
 
     public override bool IsStackable => true;
 
@@ -115,7 +115,7 @@ public sealed class NailongRearing : yylRelicModel, IModifyDamageMultiplicative
         if (props.HasFlag(ValueProp.Unpowered)) return 1m;
         if (!yylNailong.IsNailong(target)) return 1m;
 
-        // 每层 +5%，层数按上限钳制（计数器永久，无上限后期会失控）。
+        // 每层 +3%，层数按上限钳制（计数器永久，无上限后期会失控）。
         return 1m + PercentPerStack * Math.Min(KillCount, MaxStacks);
     }
 }
