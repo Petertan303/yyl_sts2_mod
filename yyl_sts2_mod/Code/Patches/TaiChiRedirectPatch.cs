@@ -5,8 +5,10 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 using yyl_sts2_mod.Code.Powers;
 using yyl_sts2_mod.Code.Utils;
@@ -76,10 +78,13 @@ internal static class TaiChiRedirectPatch
     {
         private static IEnumerable<MethodBase> TargetMethods() => SigMethods(AmountDealerSigs);
 
-        private static void Prefix(ref Creature target, ref Creature dealer, ValueProp props)
+        private static void Prefix(ref Creature target, ref decimal __2, ref Creature dealer, ValueProp props,
+            CardModel? cardSource, CardPlay? cardPlay)
         {
             var victim = TaiChiRedirectUtil.PickVictim(target, dealer, props, true);
             if (victim == null) return;
+            // ★完整快照: 置 null 前用原 dealer 跑引擎管线, 取含力量/易伤等的实际伤害。
+            __2 = TaiChiRedirectUtil.SnapshotFullDamage(target, dealer, __2, props, cardSource, cardPlay);
             target = victim;
             dealer = null; // ★ 无来源: 蜂巢等"按攻击者反制"的怪物 Power 直接跳过。
         }
@@ -156,10 +161,11 @@ internal static class TaiChiRedirectMultiPatch
     {
         private static IEnumerable<MethodBase> TargetMethods() => MultiTargets(requireProps: true);
 
-        // 用索引绑定 __1 (第二参 targets), 不依赖参数名; dealer/props 按名绑定。
-        private static void Prefix(ref IEnumerable<Creature> __1, ref Creature dealer, ValueProp props)
+        // 用索引绑定 __1 (targets) / __2 (amount), 不依赖参数名; dealer/props 按名绑定。
+        private static void Prefix(ref IEnumerable<Creature> __1, ref decimal __2, ref Creature dealer,
+            ValueProp props, CardModel? cardSource, CardPlay? cardPlay)
         {
-            RedirectAllOrNothing(ref __1, ref dealer, props);
+            RedirectAllOrNothing(ref __1, ref dealer, props, ref __2, cardSource, cardPlay);
         }
     }
 
@@ -171,7 +177,9 @@ internal static class TaiChiRedirectMultiPatch
 
         private static void Prefix(ref IEnumerable<Creature> __1, ref Creature dealer)
         {
-            RedirectAllOrNothing(ref __1, ref dealer, null);
+            // DamageVar 重载: 无 decimal amount 可写回快照; 沿用原重定向 (敌方 AI 主路径是上面的 amount 版)。
+            decimal ignoredAmount = 0m;
+            RedirectAllOrNothing(ref __1, ref dealer, null, ref ignoredAmount, null, null);
         }
     }
 
@@ -190,7 +198,8 @@ internal static class TaiChiRedirectMultiPatch
     ///         dealer 整次置 null 的铁律不变; 队友不掉血, 来源判定失效无所谓。
     ///     </para>
     /// </summary>
-    private static void RedirectAllOrNothing(ref IEnumerable<Creature> targets, ref Creature dealer, ValueProp? props)
+    private static void RedirectAllOrNothing(ref IEnumerable<Creature> targets, ref Creature dealer, ValueProp? props,
+        ref decimal amount, CardModel? cardSource, CardPlay? cardPlay)
     {
         if (targets == null) return;
         var list = targets as IList<Creature> ?? targets.ToList();
@@ -198,15 +207,25 @@ internal static class TaiChiRedirectMultiPatch
 
         // 逐个目标选替身; 任一玩家目标能转 (任一玩家带印记即满足), 则所有玩家目标都转。
         var victims = new Creature?[list.Count];
+        Creature? snapshotTarget = null;
         var any = false;
         for (var i = 0; i < list.Count; i++)
         {
             var victim = TaiChiRedirectUtil.PickVictim(list[i], dealer, props, true);
             victims[i] = victim;
-            if (victim != null) any = true;
+            if (victim != null)
+            {
+                any = true;
+                snapshotTarget ??= list[i]; // 记下第一个被转的玩家, 用于伤害快照
+            }
         }
 
         if (!any) return;
+
+        // ★完整伤害快照: 在 dealer 置 null 前, 用引擎管线取"玩家本该挨的伤害"(含力量等)。
+        //   多目标攻击各目标可能不同, 但同一招的 amount 是共享的 —— 用第一个被转玩家算即可。
+        if (dealer != null && snapshotTarget != null && props.HasValue)
+            amount = TaiChiRedirectUtil.SnapshotFullDamage(snapshotTarget, dealer, amount, props.Value, cardSource, cardPlay);
 
         // 第一遍没选出来的 (无印记队友): 此时任一玩家带印记 ⇒ 团队语义下必然能选出来。
         for (var i = 0; i < list.Count; i++)
@@ -272,28 +291,39 @@ internal static class TaiChiRedirectTargetDataPatch
             }
         }
 
-        // 全部按参数索引绑定 (__1 = targetData, __3 = props, __4 = dealer), 不依赖参数名。
-        private static void Prefix(ref IEnumerable<DamageTargetData> __1, ValueProp __3, ref Creature __4)
+        // 全部按参数索引绑定 (__1 = targetData, __2 = amount, __3 = props, __4 = dealer), 不依赖参数名。
+        private static void Prefix(ref IEnumerable<DamageTargetData> __1, ref decimal __2, ValueProp __3,
+            ref Creature __4, CardModel? cardSource, CardPlay? cardPlay)
         {
-            RedirectTargetData(ref __1, __3, ref __4);
+            RedirectTargetData(ref __1, __3, ref __4, ref __2, cardSource, cardPlay);
         }
     }
 
     private static void RedirectTargetData(
-        ref IEnumerable<DamageTargetData> targetData, ValueProp props, ref Creature dealer)
+        ref IEnumerable<DamageTargetData> targetData, ValueProp props, ref Creature dealer,
+        ref decimal amount, CardModel? cardSource, CardPlay? cardPlay)
     {
         if (targetData == null) return;
         var list = targetData as IList<DamageTargetData> ?? targetData.ToList();
         if (list.Count == 0) return;
 
         var victims = new Creature?[list.Count];
+        Creature? snapshotTarget = null;
         var any = false;
         for (var i = 0; i < list.Count; i++)
         {
             victims[i] = TaiChiRedirectUtil.PickVictim(list[i].target, dealer, props, true);
-            if (victims[i] != null) any = true;
+            if (victims[i] != null)
+            {
+                any = true;
+                snapshotTarget ??= list[i].target;
+            }
         }
         if (!any) return;
+
+        // ★完整快照: dealer 置 null 前取含力量的实际伤害 (同 amount 路径)。
+        if (dealer != null && snapshotTarget != null)
+            amount = TaiChiRedirectUtil.SnapshotFullDamage(snapshotTarget, dealer, amount, props, cardSource, cardPlay);
 
         // 守护全队: 第一遍没选出来的 (无印记队友) 在团队语义下也一并转嫁。
         for (var i = 0; i < list.Count; i++)
@@ -317,6 +347,59 @@ internal static class TaiChiRedirectTargetDataPatch
 /// <summary>太极重定向共享判定: 该次伤害是否应转嫁、替身是谁。</summary>
 internal static class TaiChiRedirectUtil
 {
+    /// <summary>
+    ///     ★2026-12-14 完整伤害快照 (用户定调方案 B): 在把 dealer 置 null 之前,
+    ///     用引擎同一条 <see cref="Hook.ModifyDamage" /> 管线跑一遍, 取得"玩家本该挨的伤害"
+    ///     —— 含攻击者力量、易伤/虚弱、炁/狂热等所有乘区 (即意图预览上的数字)。
+    ///     <para>
+    ///         为什么必须做: 置 null 后 StrengthPower 的 Owner==dealer 判定失败, 力量丢失;
+    ///         手工补力量只能覆盖一个来源。用引擎管线一次性拿到完整值, 且引擎随后那次
+    ///         ModifyDamage 因 dealer=null 不会重复加攻击方加成 (力量 power 要求 Owner==dealer)。
+    ///     </para>
+    ///     <para>
+    ///         目标传<b>原玩家</b>(不是替身) —— 与引擎 <c>CreatureCmd.Damage</c> 内部
+    ///         用 originalTarget 一致; 目标方的易伤/虚弱等也正确计入。
+    ///     </para>
+    /// </summary>
+    internal static decimal SnapshotFullDamage(
+        Creature originalTarget,
+        Creature originalDealer,
+        decimal rawAmount,
+        ValueProp props,
+        CardModel? cardSource,
+        CardPlay? cardPlay)
+    {
+        try
+        {
+            var combatState = originalTarget.CombatState ?? originalDealer.CombatState;
+            if (combatState == null) return rawAmount;
+            var runState = IRunState.GetFrom(new[] { originalTarget, originalDealer }.OfType<Creature>());
+            if (runState == null) return rawAmount;
+
+            var snapped = Hook.ModifyDamage(
+                runState, combatState,
+                originalTarget, originalDealer,
+                rawAmount, props,
+                cardSource, cardPlay,
+                ModifyDamageHookType.All, CardPreviewMode.Normal,
+                out _);
+
+            if (snapped != rawAmount)
+                MainFile.Logger.Info(
+                    $"[太极][快照] 原伤害={rawAmount} → 快照={snapped} (差={snapped - rawAmount}) " +
+                    $"目标={originalTarget.Name} 来源={originalDealer.Name}");
+            else
+                MainFile.Logger.Info(
+                    $"[太极][快照] 无修正 原伤害={rawAmount} 目标={originalTarget.Name} 来源={originalDealer.Name}");
+            return snapped;
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn($"[太极][快照] 失败, 按原伤害处理: {e.Message}");
+            return rawAmount;
+        }
+    }
+
     /// <param name="target">本次伤害的当前目标。</param>
     /// <param name="dealer">伤害来源 (可空)。</param>
     /// <param name="props">伤害 ValueProp (重载没有该参数时传 null)。</param>

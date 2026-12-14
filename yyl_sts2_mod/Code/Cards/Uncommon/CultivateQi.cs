@@ -11,7 +11,8 @@ using yyl_sts2_mod.Code.Utils;
 namespace yyl_sts2_mod.Code.Cards.Uncommon;
 
 /// <summary>
-///     养炁: 1 费(升级 0 费)罕见能力牌, 获得 1 层[养炁] —— 获得炁时每层额外获得 1 点炁。
+///     养炁: ★2026-12-14 用户定调: 固定 1 费 (取消升级降为 0 费), 获得 2 → 3 层[养炁]
+///     (原为 1 层/升级 0 费) —— 获得炁时每层额外获得 1 点炁。
 ///     <para>
 ///         与「温养」(获得炁→格挡) 同源互补: 养炁放大"获得炁"本身,
 ///         让后续温养的倍率更高 (丹噬已改为失炁触发, 不受养炁影响)。
@@ -30,9 +31,9 @@ public sealed class CultivateQi(
 {
     public CultivateQi() : this(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
     {
-        // 2 → 1 费 (升级 -1); 获得 1 层养炁 (每层使后续获得炁 +1)。
-        WithCostUpgradeBy(-1);
-        WithPower<Powers.CultivateQi>(1, 0);
+        // ★2026-12-14: 固定 1 费 (去掉 WithCostUpgradeBy(-1), 不再升级 0 费);
+        //   获得 2 层养炁, 升级 +1 → 3 层 (每层使后续获得炁 +1)。
+        WithPower<Powers.CultivateQi>(2, 1);
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

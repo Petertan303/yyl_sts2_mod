@@ -11,7 +11,8 @@ using yyl_sts2_mod.Code.Utils;
 namespace yyl_sts2_mod.Code.Cards.Uncommon;
 
 /// <summary>
-///     温养: 1 费(升级不降费)罕见能力牌, 获得 2 → 3 层[温养] —— 获得炁时获得 (获得炁量 × 温养层数) 格挡。
+///     温养: 1 费(升级不降费)罕见能力牌, 获得 3 → 4 层[温养] —— 获得炁时获得 (获得炁量 × 温养层数) 格挡。
+///     ★2026-12-14 用户定调: 层数 2→3 上调为 3→4 (费用仍固定 1)。
 ///     <para>
 ///         ★2026-11-17 用户定调: 取消"升级降为 0 费"(玩家反馈 0 费开难度太低), 费用固定 1;
 ///         升级效果改为层数 2 → 3 (原为固定 3 层)。数值以常规 1–3 点炁流量
@@ -33,8 +34,8 @@ public sealed class Nurture(
     public Nurture() : this(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
     {
         // ★2026-11-17: 费用固定 1(去掉 WithCostUpgradeBy(-1), 不再 0 费开);
-        //   获得 2 层温养, 升级 +1 → 3 层 (层数即倍率)。
-        WithPower<Powers.Nurture>(2, 1);
+        // ★2026-12-14: 层数上调 2→3 改为 3→4 (基础3, 升级+1=4; 层数即倍率)。
+        WithPower<Powers.Nurture>(3, 1);
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
