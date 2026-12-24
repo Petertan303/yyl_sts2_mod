@@ -104,17 +104,26 @@ public class GoldenAegis : yylPowerModel
         CardModel? cardSource,
         DamagePreviewTiming previewTiming)
     {
-        // ★previewTiming 只用于匹配 v0.115 新签名; 引擎原生 BufferPower 在本钩子里
-        //   也不检查它 (实测 IL), 故不加守卫 —— 真实掉血的 timing 未必是 None,
-        //   贸然过滤会让金光永不减伤。预览保护仍由 AfterModifyingHpLostAfterOsty 的
-        //   草稿机制承担 (预览不写草稿)。
-        if (target != Owner || props.HasFlag(ValueProp.Unpowered))
-            return amount;
+        // ★2026-12-23 修复: 预览阶段必须跳过, 否则金光会篡改毒图标显示的「下回合总伤害」。
+        //   引擎 IL 实证: PoisonPower.CalculateTotalDamageNextTurn() 调
+        //   GetDamageResultsPreview(..., props=6, dealer=null, timing=Poison(2)),
+        //   而真实结算 CreatureCmd.Damage 传 timing=None(0)。
+        //   12-11 曾因担心真实掉血 timing 非 None 撤掉本守卫, 现经 IL 确认 None 即真实结算,
+        //   恢复守卫可同时避免预览改数字、污染 _draftStacksUsed 账本和刷屏日志。
+        //   代价: 敌方意图预览不显示金光减免后的数字 (钨合金棍同款行为)。
+        if (target != Owner || previewTiming != DamagePreviewTiming.None) return amount;
 
-        // 只减"敌方来源"的掉血: dealer 为空 (中毒/状态牌/自伤类 LoseHp) 或来自己方
-        // (联机误伤) 时不减 —— 否则燃炁/内伤这类固定代价也会被金光吃掉。
-        if (dealer == null || dealer.Side == Owner.Side)
-            return amount;
+        // ★2026-12-23 用户定调: 金光补上「毒 / 瀑布巨兽死亡爆炸」的防御盲区。
+        //   引擎管线实证: 毒走 DamageProps.nonCardHpLoss=6 (Unblockable|Unpowered),
+        //   瀑布巨兽支配的 ExplosivePower.AfterDeath 走 20 (Unpowered|SkipHurtAnim),
+        //   两者 dealer 均为 null —— 旧版两条守卫 (Unpowered / dealer==null) 把它们全放过了。
+        //   现在仅排除两类不该减的掉血:
+        //     ① 来自己方的联机误伤 (dealer.Side == Owner.Side);
+        //     ② 卡牌"失去生命"自伤代价 (DamageProps.cardHpLoss=14 含 Move 标志, dealer=null),
+        //        如原版 Offering 类。伊林自身的燃炁/内伤走 yylCmd.LoseHp → LoseHpInternal,
+        //        根本不经过 Hook.ModifyHpLost, 不受本钩子影响。
+        if (dealer != null && dealer.Side == Owner.Side) return amount;
+        if (dealer == null && props.HasFlag(ValueProp.Move)) return amount;
 
         // 基础每层减伤 1 点 (2026-09-21 用户定调: 2 太强); 「守势」会再往上加 (每层 +1)。
         var perStack = 1m + (Owner.GetPower<ShouShi>()?.Amount ?? 0m);
@@ -126,6 +135,13 @@ public class GoldenAegis : yylPowerModel
         // 草稿取 max：若引擎把多段伤害并进同一笔修正，仍只记最大的那一段。
         var prevented = amount - reduced;
         _draftStacksUsed = Math.Max(_draftStacksUsed, Math.Ceiling(prevented / perStack));
+        if (prevented > 0m)
+        {
+            var source = dealer == null
+                ? (props.HasFlag(ValueProp.Unpowered) ? "毒/爆炸" : "无来源")
+                : "敌方攻击";
+            MainFile.Logger.Info($"[yyl_sts2_mod][金光] {source}: 入={amount} 出={reduced} 挡={prevented} 层={Amount} props={(int)props}");
+        }
         return reduced;
     }
 

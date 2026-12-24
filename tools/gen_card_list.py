@@ -49,10 +49,10 @@ OUTPUT = REPO_ROOT / "docs" / "CARD_LIST.md"
 
 MOD_PREFIX = "YYL_STS2_MOD"
 
-RARITY_ORDER = ["Basic", "Common", "Uncommon", "Rare", "Ancient", "Token", "Quest", "Status", "Curse"]
+RARITY_ORDER = ["Basic", "Common", "Uncommon", "Rare", "Ancient", "Event", "Token", "Quest", "Status", "Curse"]
 RARITY_ZHS = {
     "Basic": "基础", "Common": "普通", "Uncommon": "罕见", "Rare": "稀有",
-    "Ancient": "先古", "Token": "衍生", "Quest": "任务", "Status": "状态", "Curse": "诅咒",
+    "Ancient": "先古", "Event": "事件牌", "Token": "衍生", "Quest": "任务", "Status": "状态", "Curse": "诅咒",
 }
 TYPE_ZHS = {"Attack": "攻击", "Skill": "技能", "Power": "能力", "Status": "状态", "Curse": "诅咒", "Quest": "任务"}
 TARGET_ZHS = {

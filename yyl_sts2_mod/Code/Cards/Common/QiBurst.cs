@@ -43,7 +43,7 @@ public sealed class QiBurst(
             .WithHitFx("vfx/vfx_attack_lightning")
             .Execute(choiceContext);
         // 有炁则消耗 1 点炁, 额外造成一次 (2026-09-22 重做)
-        if (Owner.Creature.GetPower<Qi>()?.Amount >= 1)
+        if (yylFreePlay.IsFreePlayed(cardPlay.Card) || Owner.Creature.GetPower<Qi>()?.Amount >= 1)
         {
             await yylCmd.LoseQi(choiceContext, Owner, 1, this, cardPlay.Card);
             await CommonActions.CardAttack(this, cardPlay)

@@ -52,7 +52,7 @@
   "YYL_STS2_MOD-RELAX_TENDON.title": "舒筋",
   "YYL_STS2_MOD-RELAX_TENDON.description": "随机移除自身{Cards:diff()}层负面状态，将其转移给目标敌人。",
   "YYL_STS2_MOD-GATHER_MIGHT.title": "蓄势",
-  "YYL_STS2_MOD-GATHER_MIGHT.description": "下回合开始时，获得{StoredMight:diff()}点[gold]炁[/gold]。",
+  "YYL_STS2_MOD-GATHER_MIGHT.description": "抽到时自动打出。获得{Block:diff()}点[gold]格挡[/gold]，下回合开始时，获得{StoredMight:diff()}点[gold]炁[/gold]。",
   "YYL_STS2_MOD-FORTUNE.title": "运势",
   "YYL_STS2_MOD-FORTUNE.description": "抽{Cards:diff()}张牌，然后随机弃1张牌。",
   "YYL_STS2_MOD-CHAIN_THUNDER.title": "连雷",

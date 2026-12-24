@@ -15,7 +15,7 @@ using yyl_sts2_mod.Code.Powers;
 namespace yyl_sts2_mod.Code.Cards.Common;
 
 /// <summary>
-///     顶肘: 1 费, 造成 5 → 8 点伤害; 若目标身上有易伤, 额外再打一段。
+///     顶肘: 1 费, 造成 7 → 10 点伤害; 若目标身上有易伤, 额外再打一段。
 ///     与掌心雷 / 破绽 / 引雷这类"铺易伤"的牌联动: 易伤铺好后, 这张牌的价值翻倍。
 /// </summary>
 [Pool(typeof(yyl_sts2_modCardPool))]
@@ -29,7 +29,7 @@ public sealed class ElbowStrike(
 {
     public ElbowStrike() : this(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
     {
-        WithDamage(5, 3);
+        WithDamage(7, 3);
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

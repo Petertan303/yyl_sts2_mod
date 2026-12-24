@@ -78,13 +78,15 @@ internal static class TaiChiRedirectPatch
     {
         private static IEnumerable<MethodBase> TargetMethods() => SigMethods(AmountDealerSigs);
 
-        private static void Prefix(ref Creature target, ref decimal __2, ref Creature dealer, ValueProp props,
-            CardModel? cardSource, CardPlay? cardPlay)
+        // ★2026-12-23 修复: 本组含 5 参重载 (无 cardSource/cardPlay), Harmony 按名绑定
+        //   不存在的参数会让两个重载全部 FAILED to apply。故这里只绑定四个重载共有的参数,
+        //   快照的 cardSource/cardPlay 传 null —— 力量/易伤/虚弱修正只依赖 target/dealer/props。
+        private static void Prefix(ref Creature target, ref decimal __2, ref Creature dealer, ValueProp props)
         {
             var victim = TaiChiRedirectUtil.PickVictim(target, dealer, props, true);
             if (victim == null) return;
             // ★完整快照: 置 null 前用原 dealer 跑引擎管线, 取含力量/易伤等的实际伤害。
-            __2 = TaiChiRedirectUtil.SnapshotFullDamage(target, dealer, __2, props, cardSource, cardPlay);
+            __2 = TaiChiRedirectUtil.SnapshotFullDamage(target, dealer, __2, props, null, null);
             target = victim;
             dealer = null; // ★ 无来源: 蜂巢等"按攻击者反制"的怪物 Power 直接跳过。
         }

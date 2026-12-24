@@ -15,16 +15,13 @@ public class yylSubscriber
 
     private static IEnumerable<AbstractModel> CollectModels2(CombatState combatState)
     {
-        IEnumerable<AbstractModel> stances = combatState.Players
+        // 这里只收集"不在任何 Creature 身上"的模型(姿态)。
+        // ★挂在 Creature 身上的 Power(如 CardGlowDriver「炁感」)已由引擎
+        //   CombatState.IterateHookListeners 自动枚举, 切勿再加入本收集器 ——
+        //   否则它的钩子会被派发两次, 蓄势的 AfterCardDrawnEarly 会重复打出。
+        //   (同理切勿把 CardSfxDriver 加进来, 会导致出牌音效响两遍。)
+        return combatState.Players
             .Select(yylModel.GetStanceModel)
             .Where(s => s is not NoStance);
-        // 手牌金光驱动 (隐藏 Power, 由黄桃罐头战斗开始挂上)。
-        // ★注意: 挂在 Creature 身上的 Power 由引擎 IterateHookListeners 自动枚举,
-        //   不需要进本收集器; 这里收集的是"不在任何 Creature 身上"的模型(姿态)。
-        //   切勿把 CardSfxDriver 加进来 —— 会与引擎自动派发重复, 导致出牌音效响两遍。
-        IEnumerable<AbstractModel> drivers = combatState.Players
-            .SelectMany(p => p.Creature.Powers)
-            .OfType<CardGlowDriver>();
-        return stances.Concat(drivers);
     }
 }

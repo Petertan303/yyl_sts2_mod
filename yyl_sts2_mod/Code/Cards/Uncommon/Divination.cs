@@ -44,7 +44,7 @@ public sealed class Divination(
         await ScryCmd.Execute(choiceContext, this);
         // ★抽牌以"失去 1 点炁"为前提: 炁不足时只预视、不抽 (耗炁卡统一判定)。
         var cost = DynamicVars["QiLoss"].IntValue;
-        if (cost <= 0 || Owner.Creature.GetPower<Qi>()?.Amount < cost) return;
+        if (cost <= 0 || (!yylFreePlay.IsFreePlayed(cardPlay.Card) && Owner.Creature.GetPower<Qi>()?.Amount < cost)) return;
         await yylCmd.LoseQi(choiceContext, Owner, cost, this, cardPlay.Card);
         await CardPileCmd.Draw(choiceContext, DynamicVars["Draw"].IntValue, Owner);
     }

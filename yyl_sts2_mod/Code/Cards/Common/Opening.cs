@@ -11,6 +11,7 @@ using yyl_sts2_mod.Code.Abstract;
 using yyl_sts2_mod.Code.Character;
 using yyl_sts2_mod.Code.Commands;
 using yyl_sts2_mod.Code.Powers;
+using yyl_sts2_mod.Code.Utils;
 
 namespace yyl_sts2_mod.Code.Cards.Common;
 
@@ -43,7 +44,7 @@ public sealed class Opening(
         var target = cardPlay.Target!;
         if (target == null) return;
         // 耗炁卡统一判定: 炁不足则整张牌无效。
-        if ((Owner.Creature.GetPower<Qi>()?.Amount ?? 0) < 1) return;
+        if (!yylFreePlay.IsFreePlayed(cardPlay.Card) && (Owner.Creature.GetPower<Qi>()?.Amount ?? 0) < 1) return;
         await yylCmd.LoseQi(choiceContext, Owner, 1, this, cardPlay.Card);
         await CommonActions.Apply<VulnerablePower>(choiceContext, new[] { target }, this);
         await CommonActions.Apply<WeakPower>(choiceContext, new[] { target }, this);

@@ -13,9 +13,10 @@ namespace yyl_sts2_mod.Code.Cards.Uncommon;
 
 /// <summary>
 ///     太极: 2 费, 失去 2 点炁, 本回合你和队友受到的敌方攻击转移给一名随机敌人。
-///     ★2026-12-13 用户定调: 基础不消耗; 升级后同时附加"消耗"(Exhaust)+"保留"(Retain)。
-///     即可攥到下回合精准时机打出、但一次性, 不再是常驻发动机 (PPO 抓率 T0 平衡)。
-///     (历史: 2026-11-17 基础消耗/升级移除; 2026-12-10 升级保留但不消耗 —— 均已作废。)
+///     ★2026-12-24 用户定调: 基础即"消耗"(Exhaust), 升级后追加"保留"(Retain)
+///     —— 前后都消耗, 敲后可攥到下回合精准时机打出但一次性, 不再是常驻发动机 (PPO 抓率 T0 平衡)。
+///     (历史: 2026-11-17 基础消耗/升级移除; 2026-12-10 升级保留但不消耗;
+///      2026-12-13 基础不消耗/升级消耗+保留 —— 均已作废。)
 ///     <para>
 ///         机制化 AoE / 防御 (设计笔记 §6-②): 借力打力, 以彼之道还施彼身。
 ///         转移由 <see cref="Powers.TaiChiMark" /> + Harmony 前缀
@@ -38,16 +39,12 @@ public sealed class TaiChi(
 {
     public TaiChi() : this(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
-        // ★2026-12-10 用户定调: 2 费 2 炁不变; 关键词改为基础不消耗、升级后附加保留(Retain)。
-        //   旧版是"基础消耗 / 升级移除消耗"(2026-11-17), 现改为可循环 + 升级可囤:
-        //   太极从"用完即弃的应急牌"变成"可攥在手里等敌人重击的战略防御"。
         WithPower<TaiChiMark>(1);
         WithPower<Qi>("QiLoss", 2, 0); // 恒定耗 2 炁 (不随升级变化)
-        // ★2026-12-13 用户定调(平衡 PPO 抓率 T0 问题): 基础不消耗; 升级后同时获得
-        //   "消耗 + 保留" —— 可囤到下回合精准时机打出, 但一次性, 不再能无限循环。
-        //   ★语义是"升级后仍消耗", 不是"去消耗"; 这是玩法改变型升级(狙击型防御),
-        //   削掉"可囤+可循环"的常驻发动机价值, 保留攥牌等 Boss 重击的战略价值。
-        WithKeyword(CardKeyword.Exhaust, UpgradeType.Add);
+        // ★2026-12-24 用户定调: 基础即消耗, 升级后只追加保留 —— 前后都消耗。
+        //   可攥到下回合精准时机打出, 但一次性, 不再是常驻发动机 (PPO 抓率 T0 平衡)。
+        //   与 QuickStep / PeasantDrill 同款关键词写法。
+        WithKeywords(CardKeyword.Exhaust);
         WithKeyword(CardKeyword.Retain, UpgradeType.Add);
     }
 
@@ -60,7 +57,7 @@ public sealed class TaiChi(
         var currentQi = Owner.Creature.GetPower<Qi>()?.Amount ?? 0m;
         MainFile.Logger.Info(
             $"[太极] 打出: 消耗门槛={cost}, 当前炁={currentQi}, 战斗回合={Owner.PlayerCombatState?.TurnNumber}");
-        if (cost > 0 && currentQi >= cost)
+        if (cost > 0 && (yylFreePlay.IsFreePlayed(cardPlay.Card) || currentQi >= cost))
         {
             await yylCmd.LoseQi(choiceContext, Owner, cost, this, cardPlay.Card);
             var amount = DynamicVars["TaiChiMark"].IntValue;

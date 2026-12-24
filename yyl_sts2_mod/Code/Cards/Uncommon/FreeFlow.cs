@@ -8,6 +8,7 @@ using yyl_sts2_mod.Code.Abstract;
 using yyl_sts2_mod.Code.Character;
 using yyl_sts2_mod.Code.Commands;
 using yyl_sts2_mod.Code.Powers;
+using yyl_sts2_mod.Code.Utils;
 
 namespace yyl_sts2_mod.Code.Cards.Uncommon;
 
@@ -38,7 +39,7 @@ public sealed class FreeFlow(
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if(Owner.Creature.GetPower<Qi>()?.Amount >= 1)
+        if (yylFreePlay.IsFreePlayed(cardPlay.Card) || Owner.Creature.GetPower<Qi>()?.Amount >= 1)
         {
             await yylCmd.LoseQi(choiceContext, Owner, 1, this, cardPlay.Card);
             // CommonActions.Draw 返回本次抽到的牌 —— 直接接返回值, 抽牌行为不变。

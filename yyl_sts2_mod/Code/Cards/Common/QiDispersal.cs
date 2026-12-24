@@ -7,6 +7,7 @@ using yyl_sts2_mod.Code.Abstract;
 using yyl_sts2_mod.Code.Character;
 using yyl_sts2_mod.Code.Commands;
 using yyl_sts2_mod.Code.Powers;
+using yyl_sts2_mod.Code.Utils;
 
 namespace yyl_sts2_mod.Code.Cards.Common;
 
@@ -33,7 +34,7 @@ public sealed class QiDispersal(
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         // 炁不足 2 时无额外效果 (耗炁卡统一判定)。
-        if (Owner.Creature.GetPower<Qi>()?.Amount >= 2)
+        if (yylFreePlay.IsFreePlayed(cardPlay.Card) || Owner.Creature.GetPower<Qi>()?.Amount >= 2)
         {
             await yylCmd.LoseQi(choiceContext, Owner, 2, this, cardPlay.Card);
             await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, Owner);

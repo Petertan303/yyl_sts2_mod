@@ -11,7 +11,7 @@ namespace yyl_sts2_mod.Code.Powers;
 ///     蓄势 (delayed-Qi buff): 打出蓄势牌后, 在玩家下个回合开始时获得 N 炁 (N = Amount),
 ///     之后自动移除。
 ///     <para>
-///         Stack: Counter, Amount = 即将获得的炁数量(默认 2, 升级后 3)。
+///         Stack: Counter, Amount = 即将获得的炁数量(固定 3; 2026-12-23 起升级改为给格挡)。
 ///     </para>
 ///     <para>
 ///         ★2026-11-18 时机修正: 原挂 <c>BeforeSideTurnStart</c>(清格挡前), 得炁经温养换算出的
@@ -25,11 +25,26 @@ public sealed class StoredMight : yylPowerModel
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
 
+    /// <summary>
+    ///     自动打出路径专用 (由 GatherMight.OnPlay 按 CardPlay.IsAutoPlay 调用):
+    ///     引擎 SetupPlayerTurn 里 CardPileCmd.Draw 在 Hook.AfterPlayerTurnStart 之前,
+    ///     若直接挂本 power 会在「抽到的当回合」就到账, 违背"下回合开始时获得"的语义。
+    ///     打上标记后跳过最近一次 AfterPlayerTurnStart (不给炁、不移除), 到下一回合再兑现。
+    /// </summary>
+    private bool _skipNextTurnStart;
+
+    public void MarkDelayed() => _skipNextTurnStart = true;
+
     public override async Task AfterPlayerTurnStart(
         PlayerChoiceContext ctx, Player player)
     {
         if (Owner == null || player == null || player != Owner.Player) return;
         if (Amount <= 0) return;
+        if (_skipNextTurnStart)
+        {
+            _skipNextTurnStart = false;
+            return;
+        }
 
         await yylCmd.GainQi(ctx, player, Amount, this, null);
         await PowerCmd.Remove(this);

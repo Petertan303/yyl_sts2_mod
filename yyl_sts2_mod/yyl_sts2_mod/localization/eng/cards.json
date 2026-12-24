@@ -43,7 +43,7 @@
   "YYL_STS2_MOD-FORTUNE.title": "Fortune",
   "YYL_STS2_MOD-FORTUNE.description": "Draw {Cards:diff()} cards, then discard 1 at random.",
   "YYL_STS2_MOD-GATHER_MIGHT.title": "Gather Might",
-  "YYL_STS2_MOD-GATHER_MIGHT.description": "At the start of next turn, gain {StoredMight:diff()} [gold]Qi[/gold].",
+  "YYL_STS2_MOD-GATHER_MIGHT.description": "Auto-played when drawn. Gain {Block:diff()} [gold]Block[/gold]. At the start of next turn, gain {StoredMight:diff()} [gold]Qi[/gold].",
   "YYL_STS2_MOD-HEART_WARD.title": "Heart Ward",
   "YYL_STS2_MOD-HEART_WARD.description": "Gain {Block:diff()} [gold]Block[/gold]. Damage from [gold]Nailong[/gold] is halved this turn.",
   "YYL_STS2_MOD-HORSE_STANCE.title": "Horse Stance",

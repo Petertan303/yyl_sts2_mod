@@ -28,9 +28,10 @@ namespace yyl_sts2_mod.Code.Cards.Token;
 ///         因此这段伤害<b>不经过炁增伤</b>(炁只放大玩家自己的输出)。
 ///         场上没有存活的蛇花小姐时此牌打不出伤害 (只记日志)。
 ///     </para>
-///     <para>只由任务卡「蛇花」兑现时给予, 注册进 <see cref="TokenCardPool" />(不进奖励池)。</para>
+///     <para>只由任务卡「蛇花」兑现时给予, 注册进 <see cref="EventCardPool" />(不进奖励池)。</para>
+///     <para>★2026-12-23 用户定调: 稀有度由 Token 改为引擎原生「事件卡牌」(CardRarity.Event + EventCardPool)。</para>
 /// </summary>
-[Pool(typeof(TokenCardPool))]
+[Pool(typeof(EventCardPool))]
 public sealed class SnakeFlowerBite(
     int canonicalEnergyCost,
     CardType type,
@@ -39,7 +40,7 @@ public sealed class SnakeFlowerBite(
     bool shouldShowInCardLibrary = true)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
-    public SnakeFlowerBite() : this(1, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy)
+    public SnakeFlowerBite() : this(1, CardType.Attack, CardRarity.Event, TargetType.AnyEnemy)
     {
         // ★专属伤害变量 (照原版 POKE 的 OstyDamageVar):
         //   卡面预览以 dealer=null 走钩子, 不吃玩家自己的增幅器 ——

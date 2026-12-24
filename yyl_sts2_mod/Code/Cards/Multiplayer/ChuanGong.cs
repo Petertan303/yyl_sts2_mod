@@ -9,6 +9,7 @@ using yyl_sts2_mod.Code.Abstract;
 using yyl_sts2_mod.Code.Character;
 using yyl_sts2_mod.Code.Commands;
 using yyl_sts2_mod.Code.Powers;
+using yyl_sts2_mod.Code.Utils;
 
 namespace yyl_sts2_mod.Code.Cards.Multiplayer;
 
@@ -51,7 +52,7 @@ public sealed class ChuanGong(
         if (allies.Count == 0) return;
 
         // 炁不足 3 时无额外效果 (耗炁卡统一判定)。
-        if (Owner.Creature.GetPower<Qi>()?.Amount >= 3)
+        if (yylFreePlay.IsFreePlayed(cardPlay.Card) || Owner.Creature.GetPower<Qi>()?.Amount >= 3)
         {
             await yylCmd.LoseQi(choiceContext, Owner, 3, this, cardPlay.Card);
             foreach (var ally in allies)
