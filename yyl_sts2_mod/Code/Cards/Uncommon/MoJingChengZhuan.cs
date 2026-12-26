@@ -56,8 +56,10 @@ public sealed class MoJingChengZhuan(
         await CommonActions.CardBlock(this, cardPlay);
 
         // 积砖: 下 2 个回合开始时各获得 EchoBlock 点格挡 (逻辑照原版 ToricToughnessPower)。
-        await PowerCmd.Apply<JiZhuan>(choiceContext, new[] { Owner.Creature }, 2, Owner.Creature, cardPlay.Card);
-        if (Owner.Creature.GetPower<JiZhuan>() is { } brick)
-            brick.SetBlock(DynamicVars["EchoBlock"].IntValue);
+        // ★JiZhuan 是 Instanced: 直接拿 Apply 返回的新实例设 Block, 不能用 GetPower<JiZhuan>()
+        //   (后者只返回其中一个旧实例, 会串改别人的格挡数值)。
+        var brick = await PowerCmd.Apply<JiZhuan>(
+            choiceContext, Owner.Creature, 2, Owner.Creature, cardPlay.Card);
+        brick.SetBlock(DynamicVars["EchoBlock"].IntValue);
     }
 }

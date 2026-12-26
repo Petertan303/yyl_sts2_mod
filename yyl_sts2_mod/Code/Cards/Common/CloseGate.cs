@@ -15,7 +15,7 @@ using yyl_sts2_mod.Code.Powers;
 namespace yyl_sts2_mod.Code.Cards.Common;
 
 /// <summary>
-///     封门: 1 费, 获得 5 → 7 点格挡; 若你有金光护体, 改为 9 → 11 点。
+///     封门: 1 费, 获得 5 → 8 点格挡; 若你有金光护体, 额外获得 4 → 6 点 (合计 9 → 14)。
 ///     金光流的普通防御件: 有护体时性价比明显提升, 没护体时也不至于废。
 /// </summary>
 [Pool(typeof(yyl_sts2_modCardPool))]
@@ -38,8 +38,8 @@ public sealed class CloseGate(
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        // 金光加成维持显式计算 (Block 变量无法活 calc); 数值与卡面 {Bonus} 同源 (4)。
-        var bonus = Owner.HasPower<GoldenAegis>() ? 4 : 0;
+        // 金光加成维持显式计算 (Block 变量无法活 calc); 数值与卡面 {Bonus} 同源 (基础 4 / 升级 6)。
+        var bonus = Owner.HasPower<GoldenAegis>() ? DynamicVars["Bonus"].IntValue : 0;
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block.IntValue + bonus,
             ValueProp.Move, cardPlay);
     }

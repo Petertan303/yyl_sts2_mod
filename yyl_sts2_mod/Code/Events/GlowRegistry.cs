@@ -47,6 +47,8 @@ public static class GlowRegistry
         [typeof(TaiChi)] = HasEnoughQi,
         [typeof(FreeFlow)] = HasEnoughQi,
         [typeof(QiDispersal)] = HasEnoughQi,
+        // 风后奇门: 1 费 2 炁 → 升级 0 费 2 炁, 与通畅同款炁足发金光。
+        [typeof(WindArray)] = HasEnoughQi,
         // 移穴: 格挡无条件给, 炁够 2 点才额外从抽牌堆选 1 张 → "有炁有额外效果", 炁足发金光。
         //   ★2026-11-21 用户定调恢复: 之前误判为"不该亮"而移除; 按用户口径这类牌就该提示额外收益。
         [typeof(AcupointShift)] = HasEnoughQi,
@@ -82,6 +84,7 @@ public static class GlowRegistry
         [typeof(TaiChi)] = NotEnoughQi,        // 太极: 无炁 → 印记不施加
         [typeof(FreeFlow)] = NotEnoughQi,      // 通畅: 无炁 → 不抽牌
         [typeof(QiDispersal)] = NotEnoughQi,   // 散炁: 无炁 → 不给能量
+        [typeof(WindArray)] = NotEnoughQi,     // 风后奇门: 无炁 → 打出空过 (跳过不生效)
         [typeof(SkyFire)] = c => GetQi(c) <= 0, // 天火: 无炁 → 完全无伤害 (它用 GetQi>0 而非 QiLoss)
         // 食炁用 QiCost 变量 (非 QiLoss), 单列判据
         [typeof(ShiQi)] = c => !HasVarEnough(c, "QiCost"),

@@ -1,4 +1,5 @@
 using BaseLib.Abstracts;
+using BaseLib.Patches.UI;
 using BaseLib.Utils.NodeFactories;
 using yyl_sts2_mod.Code.Extensions;
 using Godot;
@@ -109,9 +110,17 @@ public class yyl_sts2_mod : PlaceholderCharacterModel
     public override string CustomMerchantAnimPath => "res://yyl_sts2_mod/scenes/yylMerchant.tscn";
     public override string CustomRestSiteAnimPath => "res://yyl_sts2_mod/scenes/yylRest.tscn";
     public override string CustomIconTexturePath => "character_icon_char_name.png".CharacterUiPath();
+    public override string CustomIconOutlineTexturePath => "character_icon_char_name_outline.png".CharacterUiPath();
     public override string CustomCharacterSelectIconPath => "char_select_char_name.png".CharacterUiPath();
     public override string CustomCharacterSelectLockedIconPath => "char_select_char_name_locked.png".CharacterUiPath();
     public override string CustomMapMarkerPath => "map_marker_char_name.png".CharacterUiPath();
+
+    // 美味饼干（YummyCookie）角色专属遗物图标：大图 256×256、小图 94×94、轮廓图 94×94
+    public override RelicIconData? CustomYummyCookie => new(
+        "yummy_cookie_yyl.png".BigRelicImagePath(),
+        "yummy_cookie_yyl.png".RelicImagePath(),
+        "yummy_cookie_yyl_outline.png".RelicOutlineImagePath()
+    );
 
     // 底部战斗能量计数器（左下角大球）用自定义场景渲染 bigger_energy.png，
     // 与卡费图标(BigEnergyIconPath=big_energy.png)、文字能量(text_energy.png)三者解耦。

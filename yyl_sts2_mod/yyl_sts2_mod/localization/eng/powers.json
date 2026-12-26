@@ -136,4 +136,8 @@
   "YYL_STS2_MOD-CARD_SFX_DRIVER.title": "Battle Tune",
   "YYL_STS2_MOD-CARD_SFX_DRIVER.description": "Yilin's battle tune plays as you play cards. (hidden mechanic)",
   "YYL_STS2_MOD-CARD_SFX_DRIVER.smartDescription": "Yilin's battle tune plays as you play cards."
+,
+  "YYL_STS2_MOD-RETURN_QI.title": "Origin Embrace",
+  "YYL_STS2_MOD-RETURN_QI.description": "At the start of your next turn, gain {Amount} [gold]Qi[/gold].",
+  "YYL_STS2_MOD-RETURN_QI.smartDescription": "At the start of your next turn, gain {Amount} [gold]Qi[/gold]."
 }

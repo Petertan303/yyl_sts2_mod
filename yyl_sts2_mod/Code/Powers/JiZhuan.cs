@@ -33,6 +33,13 @@ public sealed class JiZhuan : yylPowerModel
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
 
+    /// <summary>
+    ///     ★2026-12-26 补齐原版 ToricToughnessPower 的关键覆写 (此前漏抄导致多张不叠加):
+    ///     每次「磨镜成砖」各持一个独立实例, 各自保存自己的 Block 数值与剩余回合,
+    ///     不合并进同一实例 (合并会让后一张的 SetBlock 覆盖前一张、账期串在一起)。
+    /// </summary>
+    public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
+
     // 注册 "Block" 变量 (默认 8 = 未升级值; 实际值由磨镜成砖 OnPlay 的 SetBlock 覆盖)。
     // Unpowered 标记照抄原版 ToricToughnessPower —— 该数值不受其它 power 加成影响。
     protected override IReadOnlyList<DynamicVar> CanonicalVars =>

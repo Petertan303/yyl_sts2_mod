@@ -26,6 +26,13 @@ public sealed class StoredMight : yylPowerModel
     public override PowerStackType StackType => PowerStackType.Counter;
 
     /// <summary>
+    ///     ★2026-12-26: 每个蓄势各持一个独立实例 (同名共存, 不合并 Amount / 不共享 MarkDelayed)。
+    ///     引擎默认 InstanceType=None 会按 Id 合并进旧实例, 导致「先打的蓄势」被「后打的蓄势」
+    ///     的 MarkDelayed 一起推迟一回合。原版 NightmarePower / TheBombPower 同款用法。
+    /// </summary>
+    public override PowerInstanceType InstanceType => PowerInstanceType.Instanced;
+
+    /// <summary>
     ///     自动打出路径专用 (由 GatherMight.OnPlay 按 CardPlay.IsAutoPlay 调用):
     ///     引擎 SetupPlayerTurn 里 CardPileCmd.Draw 在 Hook.AfterPlayerTurnStart 之前,
     ///     若直接挂本 power 会在「抽到的当回合」就到账, 违背"下回合开始时获得"的语义。

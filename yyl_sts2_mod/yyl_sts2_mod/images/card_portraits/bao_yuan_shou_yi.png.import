@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jxmy51wgbfe3"
-path="res://.godot/imported/Generated Image September 20, 2026 - 2_04PM.png-833fa9a622548a503bb6eff61a9cfde5.ctex"
+uid="uid://devga0rowvryp"
+path="res://.godot/imported/bao_yuan_shou_yi.png-4b9c55b774be93d98030b349b1dbc303.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://yyl_sts2_mod/images/card_portraits/big/Generated Image September 20, 2026 - 2_04PM.png"
-dest_files=["res://.godot/imported/Generated Image September 20, 2026 - 2_04PM.png-833fa9a622548a503bb6eff61a9cfde5.ctex"]
+source_file="res://yyl_sts2_mod/images/card_portraits/bao_yuan_shou_yi.png"
+dest_files=["res://.godot/imported/bao_yuan_shou_yi.png-4b9c55b774be93d98030b349b1dbc303.ctex"]
 
 [params]
 

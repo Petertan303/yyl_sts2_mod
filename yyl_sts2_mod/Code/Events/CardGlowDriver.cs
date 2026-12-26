@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Entities.Players;
 using yyl_sts2_mod.Code.Abstract;
 using yyl_sts2_mod.Code.Cards.Common;
+using yyl_sts2_mod.Code.Utils;
 
 namespace yyl_sts2_mod.Code.Events;
 
@@ -75,8 +76,34 @@ public sealed class CardGlowDriver : yylPowerModel
         }
     }
 
+    /// <summary>
+    ///     「风后奇门」跳过回合结束: 不弃手牌 (引擎 Hook.ShouldFlush 取所有监听器的逻辑与)。
+    /// </summary>
+    public override bool ShouldFlush(Player player)
+        => !WindArraySkipTracker.ActiveFor(Owner?.CombatState, player);
+
+    /// <summary>
+    ///     「风后奇门」跳过回合结束: 下回合开始时不失去格挡。
+    ///     引擎清格挡在 <c>Creature.AfterTurnStart</c> 而非回合结束, 故在此拦下下一次
+    ///     <c>ClearBlock</c>; 标记在更晚的 <c>AfterPlayerTurnStart</c> 统一消费。
+    /// </summary>
+    public override bool ShouldClearBlock(Creature creature)
+        => !WindArraySkipTracker.ActiveFor(creature);
+
+    /// <summary>
+    ///     「风后奇门」跳过回合结束: 能量保留至下回合 (同原版「冰淇淋」IceCream 的官方钩子)。
+    ///     引擎 SetupPlayerTurn 见 false 时走 <c>AddMaxEnergyToCurrent()</c> ——
+    ///     保留本回合剩余能量并照常再加一遍最大能量, 而非直接清零。
+    /// </summary>
+    public override bool ShouldPlayerResetEnergy(Player player)
+        => !WindArraySkipTracker.ActiveFor(Owner?.CombatState, player);
+
     public override Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
+        // 清格挡(ShouldClearBlock)与能量重置(ShouldPlayerResetEnergy)都早于本钩子,
+        // 等两项都兑现后再消费标记, 避免提前清掉导致能量照常重置。
+        if (WindArraySkipTracker.ActiveFor(Owner?.CombatState, player))
+            WindArraySkipTracker.Consume();
         GlowRegistry.Refresh();
         return Task.CompletedTask;
     }

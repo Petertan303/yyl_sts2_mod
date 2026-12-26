@@ -117,13 +117,15 @@ public class GoldenAegis : yylPowerModel
         //   引擎管线实证: 毒走 DamageProps.nonCardHpLoss=6 (Unblockable|Unpowered),
         //   瀑布巨兽支配的 ExplosivePower.AfterDeath 走 20 (Unpowered|SkipHurtAnim),
         //   两者 dealer 均为 null —— 旧版两条守卫 (Unpowered / dealer==null) 把它们全放过了。
-        //   现在仅排除两类不该减的掉血:
-        //     ① 来自己方的联机误伤 (dealer.Side == Owner.Side);
-        //     ② 卡牌"失去生命"自伤代价 (DamageProps.cardHpLoss=14 含 Move 标志, dealer=null),
-        //        如原版 Offering 类。伊林自身的燃炁/内伤走 yylCmd.LoseHp → LoseHpInternal,
-        //        根本不经过 Hook.ModifyHpLost, 不受本钩子影响。
+        //   现在仅排除来自己方的联机误伤 (dealer.Side == Owner.Side)。
+        //   ★2026-12-26 用户定调: 放行引擎卡牌「失去生命」自伤代价
+        //     (DamageProps.cardHpLoss=14 含 Move|Unpowered|Unblockable, dealer=null, 如 Offering 类) ——
+        //     与毒/爆炸口径统一: 凡走 CreatureCmd.Damage 管线的掉血都由金光抵挡。
+        //     表面是加强, 但会消耗本该留存的金光层数 (推迟佛光 20 层阈值 / 挤占下回合减伤),
+        //     且在有金光化炁时会转为回炁, 属双向取舍。
+        //     伊林自身的燃炁/内伤走 yylCmd.LoseHp → LoseHpInternal, 不经过 Hook.ModifyHpLost,
+        //     仍真实掉血, 不受本钩子影响。
         if (dealer != null && dealer.Side == Owner.Side) return amount;
-        if (dealer == null && props.HasFlag(ValueProp.Move)) return amount;
 
         // 基础每层减伤 1 点 (2026-09-21 用户定调: 2 太强); 「守势」会再往上加 (每层 +1)。
         var perStack = 1m + (Owner.GetPower<ShouShi>()?.Amount ?? 0m);
@@ -138,7 +140,8 @@ public class GoldenAegis : yylPowerModel
         if (prevented > 0m)
         {
             var source = dealer == null
-                ? (props.HasFlag(ValueProp.Unpowered) ? "毒/爆炸" : "无来源")
+                ? (props.HasFlag(ValueProp.Move) ? "卡牌自伤"
+                    : props.HasFlag(ValueProp.Unpowered) ? "毒/爆炸" : "无来源")
                 : "敌方攻击";
             MainFile.Logger.Info($"[yyl_sts2_mod][金光] {source}: 入={amount} 出={reduced} 挡={prevented} 层={Amount} props={(int)props}");
         }
@@ -173,7 +176,11 @@ public class GoldenAegis : yylPowerModel
             // 也让"重新获得金光"产生的新实例能被重新订阅 (引用去重不会误判为已订阅)。
             // ⚠ 注销必须放在 RefreshVfx 之后 —— RefreshVfx 会补订当前实例, 提前注销会被它加回去。
             var creature = ResolveCreature(target);
-            if (creature != null) RefreshVfx(creature);
+            if (creature != null)
+            {
+                RefreshVfx(creature);
+                DetachFrameSdfHook(creature);
+            }
             Subscribed.Remove(this);
         }
         catch (Exception ex)
@@ -279,6 +286,9 @@ public class GoldenAegis : yylPowerModel
     {
         try
         {
+            // ★2026-12-26: 入口先做 IsInstanceValid 守卫 —— 场景切换后旧 Visuals 节点会释放,
+            //   访问悬空 GCHandle 会在 Godot NativeInterop 抛 "Handle is not initialized"。
+            if (!GodotObject.IsInstanceValid(anim)) return;
             // ★奶龙形态 (2026-11-18): 逐帧 hook 会把 SDF 覆盖回原伊林帧 —— 变身期间必须跳过。
             //   奶龙是静态 Sprite2D, 本来也不该走逐帧 SDF。恢复原形态(pose=0)由 ApplyNailongSdf 显式处理。
             if (_nailongPose != 0) return;
@@ -287,7 +297,10 @@ public class GoldenAegis : yylPowerModel
             var sdf = GetFrameSdf(frameTex?.ResourcePath);
             if (sdf == null) return;
             foreach (var layer in layers)
+            {
+                if (!GodotObject.IsInstanceValid(layer)) continue;
                 if (layer.Texture != sdf) layer.Texture = sdf;
+            }
         }
         catch (Exception ex)
         {
@@ -361,14 +374,74 @@ public class GoldenAegis : yylPowerModel
     private static readonly Vector2 NailongAegisPos = new(0f, -140f);
     private static readonly Vector2 NailongAegisScale = new(0.6066f, 0.6066f);
 
-    private static void EnsureFrameSdfHook(AnimatedSprite2D anim, Sprite2D[] layers)
+    // 弱键表按 AnimatedSprite2D 存逐帧 handler: 不把 delegate 塞进 Godot Meta (Meta 只收 Variant),
+    // 也不强引用节点 —— 节点释放后条目随 GC 自动回收。
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<
+        AnimatedSprite2D, System.Action> FrameSdfHandlers = new();
+
+    /// <summary>
+    ///     逐帧 SDF 订阅 (2026-12-26 重写): 回调**绝不捕获** anim / layers 等 Godot 对象,
+    ///     只持有纯托管的 WeakReference&lt;Creature&gt;, 每次触发时重新取当前 Visuals 与三层节点
+    ///     并逐个 IsInstanceValid 守卫。旧版闭包捕获已释放节点, 场景切换后 FrameChanged 仍触发
+    ///     → Godot NativeInterop 解包悬空 GCHandle 抛 37 次 "Handle is not initialized",
+    ///     并疑似引发 21:21 的 native fatal crash。
+    /// </summary>
+    private static void EnsureFrameSdfHook(Creature creature, AnimatedSprite2D anim)
     {
-        // Meta 标记挂在节点上, 随节点销毁自动回收 (不用静态集合强引用 Visuals)
-        if (anim.HasMeta("yyl_golden_sdf_hook")) return;
-        anim.SetMeta("yyl_golden_sdf_hook", true);
-        anim.FrameChanged += () => SyncFrameSdf(anim, layers);
-        anim.AnimationChanged += () => SyncFrameSdf(anim, layers);
-        SyncFrameSdf(anim, layers); // 立即同步当前帧 (金光出现时角色可能正在播动画)
+        if (!GodotObject.IsInstanceValid(anim) || FrameSdfHandlers.TryGetValue(anim, out _)) return;
+        var weak = new WeakReference<Creature>(creature);
+
+        void OnFrame()
+        {
+            try
+            {
+                if (!weak.TryGetTarget(out var c) || c == null) return;
+                if (c.GetCreatureNode() is not NCreature n) return;
+                var visuals = n.Visuals;
+                if (visuals == null || !GodotObject.IsInstanceValid(visuals)) return;
+                var currentAnim = visuals.GetNodeOrNull("Visuals") as AnimatedSprite2D;
+                if (currentAnim == null || !GodotObject.IsInstanceValid(currentAnim)) return;
+                var inner = visuals.GetNodeOrNull("GoldenInner") as Sprite2D;
+                var outer = visuals.GetNodeOrNull("GoldenOuter") as Sprite2D;
+                var body = visuals.GetNodeOrNull("GoldenBody") as Sprite2D;
+                if (inner == null || outer == null || body == null) return;
+                if (!GodotObject.IsInstanceValid(inner) || !GodotObject.IsInstanceValid(outer)
+                    || !GodotObject.IsInstanceValid(body)) return;
+                SyncFrameSdf(currentAnim, new[] { inner, outer, body });
+            }
+            catch (Exception ex)
+            {
+                MainFile.Logger.Warn($"[yyl_sts2_mod] 金光逐帧SDF同步失败: {ex.Message}");
+            }
+        }
+
+        FrameSdfHandlers.Add(anim, OnFrame);
+        anim.FrameChanged += OnFrame;
+        anim.AnimationChanged += OnFrame;
+        OnFrame(); // 立即同步当前帧 (金光出现时角色可能正在播动画)
+    }
+
+    /// <summary>金光移除时显式断开逐帧订阅, 避免残留 Callable 在场景销毁后继续触发。</summary>
+    private static void DetachFrameSdfHook(Creature? creature)
+    {
+        try
+        {
+            if (creature == null || creature.GetCreatureNode() is not NCreature n) return;
+            var visuals = n.Visuals;
+            if (visuals == null || !GodotObject.IsInstanceValid(visuals)) return;
+            if (visuals.GetNodeOrNull("Visuals") is not AnimatedSprite2D anim
+                || !GodotObject.IsInstanceValid(anim)) return;
+            if (FrameSdfHandlers.TryGetValue(anim, out var handler))
+            {
+                anim.FrameChanged -= handler;
+                anim.AnimationChanged -= handler;
+                FrameSdfHandlers.Remove(anim);
+            }
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn($"[yyl_sts2_mod] 金光逐帧SDF断开失败: {ex.Message}");
+        }
     }
 
     /// <summary>
@@ -423,7 +496,7 @@ public class GoldenAegis : yylPowerModel
 
             // 逐帧 SDF: 让贴轮廓的三层金光跟随当前动画帧形状 (佛光为程序化形状, 不参与)
             if (n.Visuals.GetNodeOrNull("Visuals") is AnimatedSprite2D anim && anim.SpriteFrames != null)
-                EnsureFrameSdfHook(anim, new[] { inner, outer, body });
+                EnsureFrameSdfHook(creature, anim);
 
             var stacks = (int)Math.Min(amount, 50m);
             var visible = stacks > 0;

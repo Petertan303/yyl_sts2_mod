@@ -73,7 +73,7 @@ KEYWORD_ORDER = ["Exhaust", "Retain", "Innate", "Ethereal", "Unplayable"]
 NUMERIC_CALLS = {
     "WithDamage", "WithBlock", "WithCards", "WithEnergy", "WithHeal",
     "WithVar", "WithVars", "WithPower", "WithCalculatedDamage",
-    "WithCalculatedVar", "WithCostUpgradeBy",
+    "WithCalculatedBlock", "WithCalculatedVar", "WithCostUpgradeBy",
 }
 
 RE_BBCODE = re.compile(r"\[/?(?:gold|blue|red|green|gray|yellow|purple|pink|i|b|u|s|sup|sub)\]")
@@ -496,6 +496,23 @@ def extract_vars(text: str) -> tuple[dict[str, tuple], int, list[str], list[str]
                 bup = resolve(named.get("bonusUpgrade", args[4] if len(args) > 4 else "0"), consts)
                 set_var(vars_, "CalculatedDamage", base, up)
                 set_var(vars_, "ExtraDamage", per, bup)
+            continue
+
+        if name == "WithCalculatedBlock":
+            if args and isinstance(resolve(args[0], consts), str):
+                # 具名重载: WithCalculatedBlock("Shield", base, calc, prop, upgrade, bonusUpgrade)
+                var = resolve(args[0], consts)
+                base = resolve(args[1], consts) if len(args) > 1 else None
+                delta = resolve(named.get("upgrade", "0"), consts)
+                set_var(vars_, var, base, delta)
+            else:
+                # 双变量重载: CalculationBase (基础格挡) + CalculationExtra (每档加成)
+                base = resolve(args[0], consts) if len(args) > 0 else None
+                per = resolve(args[1], consts) if len(args) > 1 else None
+                up = resolve(named.get("upgrade", "0"), consts)
+                bup = resolve(named.get("bonusUpgrade", "0"), consts)
+                set_var(vars_, "CalculationBase", base, up)
+                set_var(vars_, "CalculationExtra", per, bup)
             continue
 
         if name == "WithCalculatedVar":

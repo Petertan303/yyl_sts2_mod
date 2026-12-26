@@ -21,8 +21,9 @@ using yyl_sts2_mod.Code.Utils;
 namespace yyl_sts2_mod.Code.Cards.Token;
 
 /// <summary>
-///     「蛇花咬」: 1 费, 蛇花小姐对一名敌人造成 7(→8) 点伤害 3 次,
+///     「蛇花咬」: 2 费, 保留, 蛇花小姐对一名敌人造成 7(→8) 点伤害 3 次,
 ///     并给予 2 层虚弱 + 2 层脆弱 (★2026-12-10 还原原版蛇花 debuff, 此前只有虚弱)。
+///     ★2026-12-26 用户定调: 费用 1 → 2, 附加「保留」(Retain), 便于攥到蛇花小姐在场的关键回合。
 ///     <para>
 ///         ★伤害来源是<b>蛇花小姐</b>而不是玩家 —— 走 <c>AttackCommand.FromMonster</c>,
 ///         因此这段伤害<b>不经过炁增伤</b>(炁只放大玩家自己的输出)。
@@ -40,8 +41,10 @@ public sealed class SnakeFlowerBite(
     bool shouldShowInCardLibrary = true)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
-    public SnakeFlowerBite() : this(1, CardType.Attack, CardRarity.Event, TargetType.AnyEnemy)
+    public SnakeFlowerBite() : this(2, CardType.Attack, CardRarity.Event, TargetType.AnyEnemy)
     {
+        WithKeywords(CardKeyword.Retain);
+
         // ★专属伤害变量 (照原版 POKE 的 OstyDamageVar):
         //   卡面预览以 dealer=null 走钩子, 不吃玩家自己的增幅器 ——
         //   之前用普通 Damage 变量时, 卡面显示的是炁增幅后的数字 (实测 2026-09-29)。

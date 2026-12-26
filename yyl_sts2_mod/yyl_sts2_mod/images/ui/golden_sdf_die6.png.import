@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sqhcp7i3jrc"
-path="res://.godot/imported/Generated Image September 20, 2026 - 2_04PM.png-04e4a199cf09b3135c3877127a3adb29.ctex"
+uid="uid://clw7jmwr61dyl"
+path="res://.godot/imported/golden_sdf_die6.png-5117e514e6dfe0c0001df12ff45d9f2b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://yyl_sts2_mod/images/card_portraits/Generated Image September 20, 2026 - 2_04PM.png"
-dest_files=["res://.godot/imported/Generated Image September 20, 2026 - 2_04PM.png-04e4a199cf09b3135c3877127a3adb29.ctex"]
+source_file="res://yyl_sts2_mod/images/ui/golden_sdf_die6.png"
+dest_files=["res://.godot/imported/golden_sdf_die6.png-5117e514e6dfe0c0001df12ff45d9f2b.ctex"]
 
 [params]
 

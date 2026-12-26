@@ -34,8 +34,13 @@ DIST_SCALE = 144.0
 THRESH = 0
 
 # yylCharacter.tscn 的 SpriteFrames 里出现的全部立绘帧
-FRAMES = ["yyl", "cast1", "cast2", "cast3", "fallen",
-          "hurt", "hurt1", "hurt2", "hurt3", "hurt4"]
+FRAMES = [
+    "yyl", "idle2",
+    "cast1", "cast2", "cast3", "cast4", "cast5", "cast6",
+    "atk1", "atk2", "atk3", "atk4", "atk5", "atk6", "atk7", "atk8",
+    "hurt", "hurt1", "hurt2", "hurt3", "hurt4", "hurt5", "hurt6", "hurt7", "hurt8",
+    "die1", "die2", "die3", "die4", "die5", "die6", "die7", "die8", "fallen",
+]
 
 
 def make_sdf(name):

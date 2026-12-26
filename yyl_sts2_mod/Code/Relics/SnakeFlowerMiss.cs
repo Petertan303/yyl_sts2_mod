@@ -38,6 +38,13 @@ public sealed class SnakeFlowerMiss : yylRelicModel
     /// <summary>战斗/过场立绘场景 (yylCharacter.tscn) 的分组名。</summary>
     public const string CharacterVisualGroup = "yyl_character_visual";
 
+    /// <summary>篝火休息场景 (yylRest.tscn) 中 PetSprite 自身的分组名。
+    ///     独立分组, 不与奶龙立绘的 yyl_rest_visual 冲突 (NodeFactory 会替换场景根)。
+    ///     火堆为斜俯视: 使用「正在睡觉的蛇花」(snake_flower_rest.png), 自带地面椭圆影,
+    ///     故不叠 ContactShadow/CharShadow; 纵向压扁 (scale 0.72, 0.56) 模拟俯视透视缩短,
+    ///     脚底锚点 (offset 0,-128) 对齐伊林地面线。</summary>
+    public const string RestVisualGroup = "yyl_rest_pet_visual";
+
     private int _bonusHp;
 
     public override RelicRarity Rarity => RelicRarity.Event;
@@ -186,10 +193,11 @@ public sealed class SnakeFlowerMiss : yylRelicModel
     /// </summary>
     public override async Task AfterRoomEntered(AbstractRoom room)
     {
-        // 分组选择: 商店房 → 商店立绘; 建筑师终局过场 (事件房 + TheArchitect) → 角色立绘。
+        // 分组选择: 商店房 → 商店立绘; 篝火房 → 休息立绘; 建筑师终局过场 → 角色立绘。
         var visualGroup = room switch
         {
             MerchantRoom => MerchantVisualGroup,
+            RestSiteRoom => RestVisualGroup,
             EventRoom { CanonicalEvent: MegaCrit.Sts2.Core.Models.Events.TheArchitect } => CharacterVisualGroup,
             _ => (string?)null
         };
@@ -204,9 +212,9 @@ public sealed class SnakeFlowerMiss : yylRelicModel
                 await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
                 foreach (var node in tree.GetNodesInGroup(visualGroup))
                 {
-                    // 角色场景: group 在 PetSprite 自身 (NodeFactory 转换会替换场景根, group 随子节点走);
+                    // 角色/篝火场景: group 在 PetSprite 自身 (NodeFactory 转换会替换场景根, group 随子节点走);
                     // 商店场景: group 在场景根, PetSprite 是其子节点。
-                    var pet = visualGroup == CharacterVisualGroup
+                    var pet = visualGroup is CharacterVisualGroup or RestVisualGroup
                         ? node as Sprite2D
                         : node.GetNodeOrNull("PetSprite") as Sprite2D;
                     if (pet == null) continue;
@@ -222,7 +230,7 @@ public sealed class SnakeFlowerMiss : yylRelicModel
                     // 角色投影反向补偿: CharShadow 挂在 PetSprite 下 (为被蛇花轮廓裁剪),
                     // 会继承蛇花的成长缩放 —— 但角色本身没变大, 影子应恒定。
                     // 场景里存的是 1 倍基准, 运行时除以 growth 反向抵消。
-                    var shadowPath = visualGroup == CharacterVisualGroup
+                    var shadowPath = visualGroup is CharacterVisualGroup or RestVisualGroup
                         ? "CharShadow"
                         : "PetSprite/CharShadow";
                     if (node.GetNodeOrNull(shadowPath) is Sprite2D shadow && growth > 0.01f)
@@ -240,13 +248,13 @@ public sealed class SnakeFlowerMiss : yylRelicModel
             }
 
             if (shown == 0)
-                MainFile.Logger.Warn("[yyl_sts2_mod] 蛇花小姐: 未找到商店立绘的 PetSprite, 跟随未显示");
+                MainFile.Logger.Warn($"[yyl_sts2_mod] 蛇花小姐: 未找到 {visualGroup} 的 PetSprite, 跟随未显示");
             else
-                MainFile.Logger.Info($"[yyl_sts2_mod] 蛇花小姐: 商店跟随已显示 x{shown}");
+                MainFile.Logger.Info($"[yyl_sts2_mod] 蛇花小姐: {visualGroup} 跟随已显示 x{shown}");
         }
         catch (Exception ex)
         {
-            MainFile.Logger.Warn($"[yyl_sts2_mod] 商店跟随显示失败: {ex.Message}");
+            MainFile.Logger.Warn($"[yyl_sts2_mod] 跟随立绘显示失败: {ex.Message}");
         }
         await Task.CompletedTask;
     }

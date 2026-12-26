@@ -138,7 +138,7 @@
   "YYL_STS2_MOD-YIN_LEI.title": "Thunder Call",
   "YYL_STS2_MOD-YIN_LEI.description": "Deal {Damage:diff()} damage. Apply {VulnerablePower:diff()} [gold]Vulnerable[/gold].",
   "YYL_STS2_MOD-WIND_ARRAY.title": "Wind Monarch's Mystic Gate",
-  "YYL_STS2_MOD-WIND_ARRAY.description": "Apply {WeakPower:diff()} [gold]Weak[/gold] to ALL enemies. Draw {Cards:diff()} card(s).",
+  "YYL_STS2_MOD-WIND_ARRAY.description": "Lose {QiLoss:diff()} [gold]Qi[/gold]. Skip the end of this turn and end your turn immediately. (Do not discard, keep your Energy, skip all end-of-turn effects, and keep your Block at the start of your next turn.)",
   "YYL_STS2_MOD-ZEAL.title": "Zeal",
   "YYL_STS2_MOD-ZEAL.description": "Gain {Fervor:diff()} [gold]Fervor[/gold]. Each stack of Fervor deals 2 additional damage to [gold]Nailong[/gold].",
 
@@ -166,6 +166,8 @@
   "YYL_STS2_MOD-SHENG_WANG.selectionScreenPrompt": "Choose 1 card in your hand to reduce its cost",
   "YYL_STS2_MOD-HEAVENLY_RITE.title": "Heavenly Rite",
   "YYL_STS2_MOD-HEAVENLY_RITE.description": "Gain {Qi:diff()} [gold]Qi[/gold] and {GoldenAegis:diff()} [gold]Golden Aegis[/gold]. At the end of each turn, lose 10 [gold]Qi[/gold].",
+  "YYL_STS2_MOD-BAO_YUAN_SHOU_YI.title": "Embrace the Origin",
+  "YYL_STS2_MOD-BAO_YUAN_SHOU_YI.description": "[red]Lose all Qi[/red]. Gain {CalculationBase:diff()} Block, plus {CalculationExtra:diff()} Block for every 3 [gold]Qi[/gold] lost. At the start of your next turn, gain Qi equal to the amount you had when this was played.{InCombat:\nGain {CalculatedBlock:diff()} Block this time.|}",
   "YYL_STS2_MOD-GONG_TONG_SHOU_LIE.title": "Joint Hunt",
   "YYL_STS2_MOD-GONG_TONG_SHOU_LIE.description": "Target a teammate. They deal doubled damage to [gold]Nailong[/gold].",
   "YYL_STS2_MOD-MERIDIAN_OPENING.title": "Meridian Opening",
