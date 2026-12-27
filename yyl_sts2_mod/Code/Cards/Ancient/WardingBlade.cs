@@ -30,6 +30,7 @@ namespace yyl_sts2_mod.Code.Cards.Ancient;
 ///         ★2026-12-24 用户定调: <b>雪藏保留</b> —— 照项目既有惯例(StandingPost 等)
 ///         把稀有度改为 <see cref="CardRarity.Basic" /> 且不在 StartingDeck, 不再进入先古 NPC 赠予/奖励池,
 ///         由天师度取代其先古位置; 卡类、卡面、音效、本地化全部保留, 解雪藏只需把稀有度改回 Ancient。
+///         ★2026-12-27 用户定调: shouldShowInCardLibrary 也设为 false, 不再显示在游戏内卡牌图鉴。
 ///         ⚠ 不能去掉 [Pool] —— 引擎 ModelDb 初始化要求每张卡都必须带 PoolAttribute,
 ///         否则启动时抛 "must be marked with a PoolAttribute" 直接进 GameStartupError。
 ///     </para>
@@ -41,7 +42,7 @@ public sealed class WardingBlade(
     CardType type,
     CardRarity rarity,
     TargetType targetType,
-    bool shouldShowInCardLibrary = true)
+    bool shouldShowInCardLibrary = false)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
     public WardingBlade() : this(1, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy)

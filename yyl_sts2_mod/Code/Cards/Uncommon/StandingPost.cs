@@ -20,7 +20,8 @@ namespace yyl_sts2_mod.Code.Cards.Uncommon;
 ///     ★2026-11-02: 代价由 1 炁改为 2 金光 (用户定调, 与金光化炁联动)。
 ///     ★2026-11-02 (雪藏, 用户定调): 效果整体上移到「返照」(BaoShan, 消耗全部金光的严格上位版:
 ///     同款两段格挡 + 2 倍回流引擎), 本卡改为 <see cref="CardRarity.Basic" /> 雪藏不出。
-///     代码保留 —— 解雪藏只需把稀有度改回 Uncommon。
+///     代码保留 —— 解雪藏只需把稀有度改回 Uncommon (并把 shouldShowInCardLibrary 改回 true)。
+///     ★2026-12-27 用户定调: shouldShowInCardLibrary 设为 false, 不再显示在游戏内卡牌图鉴。
 /// </summary>
 [Pool(typeof(yyl_sts2_modCardPool))]
 public sealed class StandingPost(
@@ -28,7 +29,7 @@ public sealed class StandingPost(
     CardType type,
     CardRarity rarity,
     TargetType targetType,
-    bool shouldShowInCardLibrary = true)
+    bool shouldShowInCardLibrary = false)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
     public StandingPost() : this(2, CardType.Skill, CardRarity.Basic, TargetType.Self)

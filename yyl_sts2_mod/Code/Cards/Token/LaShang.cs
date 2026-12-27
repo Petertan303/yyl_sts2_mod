@@ -7,7 +7,6 @@ using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.ValueProps;
 using yyl_sts2_mod.Code.Abstract;
 using yyl_sts2_mod.Code.Character;
-using yyl_sts2_mod.Code.Commands;
 
 namespace yyl_sts2_mod.Code.Cards.Token;
 
@@ -17,6 +16,9 @@ namespace yyl_sts2_mod.Code.Cards.Token;
 ///     2026-11-18 用户定调: 从不可打出 (-1 费) 改为 3 费, 给玩家一个"付费消灾"的选择。
 ///     ★2026-11-22 用户定调: 打出时获得 1 点能量 (净花 2 费消灾), 费用文本照指认同款
 ///     <c>{Energy:energyIcons()}</c> 图标写法。
+///     ★2026-12-27 用户定调: 回合末结算改为照原版状态卡「呼唤」Beckon 走
+///     <c>CreatureCmd.Damage(..., props=14, this, null)</c>, 接入标准失去生命管线
+///     (与原版卡牌联动, 金光护体可抵挡), 不再用 yylCmd.LoseHp 绕过引擎。
 /// </summary>
 [Pool(typeof(TokenCardPool))]
 public sealed class LaShang(
@@ -51,7 +53,14 @@ public sealed class LaShang(
 
     protected override async Task OnTurnEndInHand(PlayerChoiceContext choiceContext)
     {
-        // "失去生命"而非伤害: 不走伤害管线, 不吃炁/姿态等增减伤 (与燃炁同款修正)。
-        yylCmd.LoseHp(Owner.Creature, DynamicVars["HpLoss"].IntValue);
+        // ★2026-12-27 用户定调: 照原版状态卡「呼唤」Beckon 的结算方式 ——
+        //   CreatureCmd.Damage(..., props=14 = Unblockable|Unpowered|Move, this, null)。
+        //   走标准伤害管线, 与原版「失去生命」联动 (Hook.ModifyHpLost / AfterDamageReceived /
+        //   金光护体), 不再用 yylCmd.LoseHp → LoseHpInternal 绕过引擎。
+        //   props=14 无视格挡且不吃增减伤, 卡面「失去 N 点生命」语义不变。
+        if (Owner?.Creature is not { } creature) return;
+        await CreatureCmd.Damage(
+            choiceContext, creature, DynamicVars["HpLoss"].BaseValue,
+            ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move, this, null);
     }
 }

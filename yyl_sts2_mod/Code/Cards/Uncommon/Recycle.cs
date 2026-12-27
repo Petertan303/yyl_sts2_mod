@@ -25,6 +25,7 @@ namespace yyl_sts2_mod.Code.Cards.Uncommon;
 ///     </para>
 ///     <para>
 ///         ★2026-11-02 (雪藏, 用户定调): Uncommon → Basic, 不进奖励池。
+///         ★2026-12-27 用户定调: shouldShowInCardLibrary 设为 false, 不再显示在游戏内卡牌图鉴。
 ///     </para>
 /// </summary>
 [Pool(typeof(yyl_sts2_modCardPool))]
@@ -33,7 +34,7 @@ public sealed class Recycle(
     CardType type,
     CardRarity rarity,
     TargetType targetType,
-    bool shouldShowInCardLibrary = true)
+    bool shouldShowInCardLibrary = false)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
     public Recycle() : this(1, CardType.Skill, CardRarity.Basic, TargetType.Self)

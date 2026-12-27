@@ -117,15 +117,18 @@ public class GoldenAegis : yylPowerModel
         //   引擎管线实证: 毒走 DamageProps.nonCardHpLoss=6 (Unblockable|Unpowered),
         //   瀑布巨兽支配的 ExplosivePower.AfterDeath 走 20 (Unpowered|SkipHurtAnim),
         //   两者 dealer 均为 null —— 旧版两条守卫 (Unpowered / dealer==null) 把它们全放过了。
-        //   现在仅排除来自己方的联机误伤 (dealer.Side == Owner.Side)。
-        //   ★2026-12-26 用户定调: 放行引擎卡牌「失去生命」自伤代价
-        //     (DamageProps.cardHpLoss=14 含 Move|Unpowered|Unblockable, dealer=null, 如 Offering 类) ——
-        //     与毒/爆炸口径统一: 凡走 CreatureCmd.Damage 管线的掉血都由金光抵挡。
+        //   ★2026-12-27 用户定调+修复: 放行「自己对自己」的掉血 (灼伤/内伤/呼唤/Offering 类自伤)。
+        //     IL 实证: CreatureCmd.Damage(..., cardSource, cardPlay) 会把 dealer 推导为
+        //     cardSource.Owner.Creature; 灼伤与改走 Beckon 范式的内伤 cardSource=本卡,
+        //     故 dealer == Owner (玩家本体), 旧守卫 dealer.Side == Owner.Side 把它们全挡了,
+        //     136 层金光也挡不住每张 2 点的灼伤。
+        //     现仅排除「其他己方单位」的联机误伤 (dealer.Side == Owner.Side && dealer != Owner),
+        //     口径统一为: 凡走 CreatureCmd.Damage 管线打在 Owner 身上的掉血都由金光抵挡。
         //     表面是加强, 但会消耗本该留存的金光层数 (推迟佛光 20 层阈值 / 挤占下回合减伤),
         //     且在有金光化炁时会转为回炁, 属双向取舍。
-        //     伊林自身的燃炁/内伤走 yylCmd.LoseHp → LoseHpInternal, 不经过 Hook.ModifyHpLost,
-        //     仍真实掉血, 不受本钩子影响。
-        if (dealer != null && dealer.Side == Owner.Side) return amount;
+        //     伊林自身的燃炁仍走 yylCmd.LoseHp → LoseHpInternal, 不经过 Hook.ModifyHpLost,
+        //     真实掉血不受影响。
+        if (dealer != null && dealer.Side == Owner.Side && dealer != Owner) return amount;
 
         // 基础每层减伤 1 点 (2026-09-21 用户定调: 2 太强); 「守势」会再往上加 (每层 +1)。
         var perStack = 1m + (Owner.GetPower<ShouShi>()?.Amount ?? 0m);
@@ -139,7 +142,7 @@ public class GoldenAegis : yylPowerModel
         _draftStacksUsed = Math.Max(_draftStacksUsed, Math.Ceiling(prevented / perStack));
         if (prevented > 0m)
         {
-            var source = dealer == null
+            var source = dealer == null || dealer == Owner
                 ? (props.HasFlag(ValueProp.Move) ? "卡牌自伤"
                     : props.HasFlag(ValueProp.Unpowered) ? "毒/爆炸" : "无来源")
                 : "敌方攻击";
