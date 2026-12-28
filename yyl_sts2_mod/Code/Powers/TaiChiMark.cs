@@ -151,7 +151,12 @@ public sealed class TaiChiMark : yylPowerModel, IModifyDamageMultiplicative
 //    }
 
 
-    /// <summary>敌方回合收尾时散去 (保证敌方回合内的攻击已被转移)。</summary>
+    /// <summary>
+    ///     敌方回合收尾时减 1 层 (保证敌方回合内的攻击已被转移)。
+    ///     ★2026-12-28 用户定调: 印记改为可叠加、每回合减 1 层 ——
+    ///     层数只延长保护回合数, 不增加单次转移强度 (补丁判 Amount > 0 即可)。
+    ///     归零时 PowerCmd.ModifyAmount 会由引擎 ShouldRemoveDueToAmount 自动移除。
+    /// </summary>
     public override async Task BeforeSideTurnEnd(
         PlayerChoiceContext ctx,
         CombatSide side,
@@ -160,16 +165,7 @@ public sealed class TaiChiMark : yylPowerModel, IModifyDamageMultiplicative
         if (side == Owner.Side) return;
         if (Amount <= 0) return;
 
-//        // 引擎若在"伤害为 0"时没派发 AfterDamageReceived, 欠下的伤害会滞留在这里,
-//        // 趁印记还没散补打出去, 免得太极变成纯免疫。
-//        if (_pendingRedirect > 0)
-//            await FlushPending(ctx, "BeforeSideTurnEnd(补打)");
-//
-//        // 意图阶段留下的未转正快照一并作废。
-//        _lastZeroed = 0m;
-
-
-        await PowerCmd.Remove(this);
+        await PowerCmd.ModifyAmount(ctx, this, -1m, Owner, null);
     }
 
 //    /// <summary>

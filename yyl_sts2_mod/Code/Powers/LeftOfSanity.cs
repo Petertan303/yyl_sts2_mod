@@ -133,6 +133,12 @@ public sealed class LeftOfSanity : yylPowerModel
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
+        // ★引擎 OnPlayWrapper 对 playCount>1 是循环调用, 每次迭代都会派发 AfterCardPlayed
+        //   (原版 VoidFormPower 等用 IsLastInSeries 区分最终一次)。
+        //   若第一次迭代就清空 _activeCard / 补扣暂缓的炁, 第二次迭代的 OnPlay 会读到
+        //   已扣完的炁且 TryDeferQiLoss 失效 —— 表现为抱元守一两次格挡档数不对、
+        //   且 ReturnQi 完全不挂 (无法获得炁)。必须等整个系列打完再清理。
+        if (!cardPlay.IsLastInSeries) return;
         if (!ReferenceEquals(cardPlay.Card, _activeCard)) return;
 
         var pending = _deferredQiLoss;
