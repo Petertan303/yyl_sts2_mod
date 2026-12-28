@@ -44,7 +44,7 @@
   "YYL_STS2_MOD-CLEAR_MIND.title": "清心咒",
   "YYL_STS2_MOD-CLEAR_MIND.description": "获得{Block:diff()}点[gold]格挡[/gold]，本回合敌人施加的负面状态无效。",
   "YYL_STS2_MOD-QI_BURST.title": "炁冲",
-  "YYL_STS2_MOD-QI_BURST.description": "造成{Damage:diff()}点伤害。若拥有[gold]炁[/gold]，消耗1点炁，额外攻击一次。",
+  "YYL_STS2_MOD-QI_BURST.description": "造成{Damage:diff()}点伤害。若拥有[gold]炁[/gold]，失去1点[gold]炁[/gold]，额外攻击一次。",
   "YYL_STS2_MOD-QI_TRANSMUTE.title": "炁化金光",
   "YYL_STS2_MOD-QI_TRANSMUTE.description": "失去{QiLoss:diff()}点[gold]炁[/gold]，获得{GoldenAegis:diff()}层[gold]金光护体[/gold]与{Block:diff()}点[gold]格挡[/gold]。",
   "YYL_STS2_MOD-OPENING.title": "破绽",
@@ -136,7 +136,7 @@
   "YYL_STS2_MOD-WIND_ARRAY.title": "风后奇门",
   "YYL_STS2_MOD-WIND_ARRAY.description": "失去{QiLoss:diff()}点[gold]炁[/gold]。结束回合时，本回合的结束阶段将被跳过。",
   "YYL_STS2_MOD-SHI_QI.title": "食炁",
-  "YYL_STS2_MOD-SHI_QI.description": "消耗{QiCost:diff()}点[gold]炁[/gold]，造成{Damage:diff()}点伤害。若此牌[gold]击杀[/gold]了敌人，获得{QiRefund:diff()}点[gold]炁[/gold]。",
+  "YYL_STS2_MOD-SHI_QI.description": "失去{QiCost:diff()}点[gold]炁[/gold]，造成{Damage:diff()}点伤害。若此牌[gold]击杀[/gold]了敌人，获得{QiRefund:diff()}点[gold]炁[/gold]。",
   "YYL_STS2_MOD-FIVE_THUNDER_LAW.title": "五雷正法",
   "YYL_STS2_MOD-FIVE_THUNDER_LAW.description": "对所有敌人造成{Damage:diff()}点伤害{Repeat:diff()}次，每有一名敌人则额外命中一次。若有[gold]金光护体[/gold]，消耗1层，每段伤害提高{Bonus:diff()}点。",
   "YYL_STS2_MOD-GONG_TONG_SHOU_LIE.title": "共同狩猎",
@@ -200,5 +200,11 @@
   "YYL_STS2_MOD-SNAKE_FLOWER.title": "蛇花",
   "YYL_STS2_MOD-SNAKE_FLOWER.description": "在手牌中时，你每次对敌人造成伤害，敌人获得4点[gold]格挡[/gold]。\n3场战斗后，[gold]蛇花小姐[/gold]加入战斗。",
   "YYL_STS2_MOD-DONG_NI_ZHI_BA.title": "东尼之霸",
-  "YYL_STS2_MOD-DONG_NI_ZHI_BA.description": "获得遗物[gold]东尼之霸[/gold]，战斗结束时移除。你获得的格挡恒定为15。"
+  "YYL_STS2_MOD-DONG_NI_ZHI_BA.description": "获得遗物[gold]东尼之霸[/gold]，战斗结束时移除。你获得的格挡恒定为15。",
+  "YYL_STS2_MOD-GOLDEN_THORN.title": "金光刺",
+  "YYL_STS2_MOD-GOLDEN_THORN.description": "获得{GoldenAegis:diff()}层[gold]金光护体[/gold]。每当[gold]金光护体[/gold]抵挡敌人的攻击伤害时，对攻击者造成等量伤害。",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.title": "天才在左",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.description": "每回合打出的第一张失去[gold]炁[/gold]的牌生效两次，但只失去一次[gold]炁[/gold]。",
+  "YYL_STS2_MOD-EMPATHY.title": "共情",
+  "YYL_STS2_MOD-EMPATHY.description": "每当[gold]奶龙[/gold]获得[gold]格挡[/gold]时，你获得等量[gold]格挡[/gold]。"
 }

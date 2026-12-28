@@ -68,14 +68,18 @@ public sealed class BaoYuanShouYi(
         // 必须在 LoseQi 之前算好 (与天火先算伤害再清炁同序), 否则档数会读到 0。
         var per = IsUpgraded ? PerQiBlock + PerQiBlockUpgrade : PerQiBlock;
         var block = BaseBlock + per * (before / QiPerStack);
-        await CreatureCmd.GainBlock(Owner.Creature, block, ValueProp.Unpowered, null);
+        // 传 cardPlay: 让逆生三重「每回合首次格挡翻倍」等依赖 CardPlay 的钩子正常生效,
+        // 同时与卡面预览 (cardPlay=null) 区分开。
+        await CreatureCmd.GainBlock(Owner.Creature, block, ValueProp.Unpowered, cardPlay);
 
+        // 在 LoseQi 之前先读暂缓状态，确保「天才在左」双打时只挂 1 次抱元返炁。
+        var deferring = Powers.LeftOfSanity.IsDeferringQiLoss(cardPlay.Card);
         await yylCmd.LoseQi(choiceContext, Owner, before, this, cardPlay.Card);
 
         // ★2026-12-26 用户定调: 延迟还炁与「实际扣炁」解耦, 一律按打出时的炁量 before 挂载。
         //   免费打出时 LoseQi 免除扣炁, 但仍照常挂 ReturnQi —— 于是「免费打出」= 保留当前炁
         //   + 下回合再得等量炁 = 双倍的炁, 而不是白省一笔本来就会还的炁。
-        if (before > 0)
+        if (before > 0 && !deferring)
         {
             await PowerCmd.Apply<ReturnQi>(
                 choiceContext, new[] { Owner.Creature }, before, Owner.Creature, cardPlay.Card);

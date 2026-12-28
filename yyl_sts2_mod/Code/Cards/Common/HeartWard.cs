@@ -21,7 +21,7 @@ public sealed class HeartWard(
     bool shouldShowInCardLibrary = true)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
-    public HeartWard() : this(1, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public HeartWard() : this(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
         WithBlock(3, 2);
         WithPower<Powers.HeartGuard>(1);

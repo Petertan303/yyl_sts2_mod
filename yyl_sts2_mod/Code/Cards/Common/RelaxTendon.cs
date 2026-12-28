@@ -29,10 +29,10 @@ public sealed class RelaxTendon(
     CardType type,
     CardRarity rarity,
     TargetType targetType,
-    bool shouldShowInCardLibrary = true)
+    bool shouldShowInCardLibrary = false)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
-    public RelaxTendon() : this(1, CardType.Skill, CardRarity.Common, TargetType.AnyEnemy)
+    public RelaxTendon() : this(1, CardType.Skill, CardRarity.Basic, TargetType.AnyEnemy)
     {
         WithCards(2, 1);
         WithKeywords(CardKeyword.Exhaust);

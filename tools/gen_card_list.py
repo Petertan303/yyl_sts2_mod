@@ -1,31 +1,18 @@
 # -*- coding: utf-8 -*-
-"""
-自动生成伊林卡牌清单 CARD_LIST.md —— 含基础/升级实际数值 + Power 附录。
+"""生成伊林卡牌清单 docs/CARD_LIST.md。
 
-数据来源（全部权威，不做人工猜测）:
-  - Code/Cards/**/*.cs          稀有度/费用/类型/目标/数值变量/升级增量/特性
-  - Code/Powers/**/*.cs         power 常量（DefaultAmount / UpgradeAmount）与实现类
-  - localization/{zhs,eng}/cards.json、powers.json   卡名与描述模板
-  - Code/Character/yyl_sts2_mod.cs 的 StartingDeck   判定 Basic 是否为雪藏
+数据来源:
+  - Code/Cards/**/*.cs          稀有度/费用/类型/目标/数值变量/升级增量/关键词
+  - Code/Powers/**/*.cs         Power 常量与实现类
+  - localization/{zhs,eng}/     卡名、描述模板与 Power 说明
+  - Code/Character/yyl_sts2_mod.cs 的 StartingDeck（区分初始牌与雪藏牌）
 
 用法:
-  "C:/Users/Peter_Tan/.workbuddy/binaries/python/versions/3.13.12/python.exe" tools/gen_card_list.py
-  （或任意 python3；路径以本脚本位置自动上溯到仓库根）
+  python tools/gen_card_list.py
 
-规则:
-  - 卡牌 Id = 类名 PascalCase -> UPPER_SNAKE（yylDefend -> YYL_DEFEND），
-    本地化键 = "YYL_STS2_MOD-<Id>.title/.description"。
-  - {Var:diff()} 等占位符用源码里 With* 声明的变量替换为**实际数值**；
-    描述渲染两遍（基础 / 升级后），升级列里变化的数字加粗。
-  - Basic 组区分「初始牌组」与「雪藏」：只有出现在 StartingDeck 里的 Basic 才是真初始牌；
-    用户约定 Basic 池不进卡牌奖励，塞进 Basic = 雪藏 —— 本清单**不收录雪藏牌**。
-  - 卡牌关键词（消耗 / 保留 / 固有 / 虚无 / 不可打出）由 WithKeyword(s) 声明，
-    引擎会自动把词条文字追加到游戏卡面，但本地化描述模板里不写，故清单单列一列，
-    并区分基础 / 升级后两态；文末附关键词统计便于核对漏抓。
-  - 双向核对: 类没有本地化键、或键没有类、或占位符无法解析，都打印告警。
-
-注意: 本模块被 analyze_card_functions.py / analyze_number_baseline.py 复用，
-      CARDS_DIR / ZHS_JSON / pascal_to_upper_snake / parse_card_file 等公开名字请勿改名。
+注: 本模块被 analyze_card_functions.py / analyze_number_baseline.py /
+    gen_mod_overview.py 复用，请保留 CARDS_DIR / ZHS_JSON /
+    pascal_to_upper_snake / parse_card_file 等公开符号。
 """
 
 import json
@@ -409,12 +396,11 @@ def extract_keywords(text: str) -> tuple[list[str], list[str], list[str]]:
                 up.add(kw)
 
     hints: list[str] = []
-    # AddKeyword / RemoveKeyword 作用于「其它牌」（拾遗给回收的牌加消耗），
-    # 不是本卡固有词条，不能算进关键词列，只在备注里提示。
+    # AddKeyword / RemoveKeyword 作用于其它牌，记到备注而非本卡关键词列。
     for m in re.finditer(r"\b\w+\.AddKeyword\(\s*CardKeyword\.(\w+)\s*\)", code):
-        hints.append(f"运行时给目标牌附加「{KEYWORD_ZHS.get(m.group(1), m.group(1))}」")
+        hints.append(f"目标牌附加{KEYWORD_ZHS.get(m.group(1), m.group(1))}")
     for m in re.finditer(r"\b\w+\.RemoveKeyword\(\s*CardKeyword\.(\w+)\s*\)", code):
-        hints.append(f"运行时移除目标牌的「{KEYWORD_ZHS.get(m.group(1), m.group(1))}」")
+        hints.append(f"目标牌移除{KEYWORD_ZHS.get(m.group(1), m.group(1))}")
     return sorted_keywords(base), sorted_keywords(up), hints
 
 
@@ -641,9 +627,9 @@ def render_desc(template: str, vars_: dict, upgraded: bool, warns: list[str], cl
     upgraded=True 时变化的数字加粗。"""
     s = RE_BBCODE.sub("", template)
 
-    # 引擎卡面里只在战斗中显示的动态数值段：静态清单里保留说明，不写死会误导的 0
+    # 脱战卡面不显示 InCombat 动态段，直接去除以保持文案干净。
     dynamic = bool(RE_INCOMBAT.search(s))
-    s = RE_INCOMBAT.sub("（战斗中显示实时数值）", s)
+    s = RE_INCOMBAT.sub("", s)
 
     s = RE_IFUPGRADED.sub(
         lambda m: ("**" + m.group(1) + "**") if upgraded else "", s)
@@ -695,16 +681,28 @@ def load_json(path: Path) -> dict:
 
 
 def build_power_section(cards: list[dict], zhs_p: dict, eng_p: dict) -> list[str]:
-    """Power 附录：中文名 / 英文 / 说明 / 施加它的卡 / 实现类。"""
+    """Power 附录：仅收录现役卡牌关联词条或有效战斗机制词条。"""
+    # 旧版残留 / 内部驱动 / 仅雪藏卡使用的词条
+    skip_ids = {
+        "CALM_STANCE", "WRATH_STANCE", "DIVINITY_STANCE", "STANCE_TIP",
+        "CARD_GLOW_DRIVER", "CARD_SFX_DRIVER", "STARTER_SETUP",
+        "DIAN_XUE", "NEXT_SKILL_DOUBLE_BLOCK",
+    }
+    # 即使无直接卡牌施加也需保留的战斗机制词条
+    keep_without_card = {
+        "QI", "GOLDEN_AEGIS", "NAILONG_MARK", "INNER_DEMON",
+        "SNAKE_FLOWER_GUARD", "TWIN_PERFECTION", "INVERSE_LIFE",
+        "REBIRTH_STANCE_ONE", "REBIRTH_STANCE_TWO", "REBIRTH_STANCE_THREE",
+    }
+
     appliers: dict[str, list[str]] = defaultdict(list)
     for c in cards:
         for pcls in c["power_classes"]:
             appliers[pascal_to_upper_snake(pcls)].append(c["title_zhs"] or c["class"])
 
-    # 逆生三态不是 PowerCmd.Apply 施加的，而是 StanceCmd.EnterReverseLifeN；
-    # 单独补上它们与「逆生」总词条的关联。
+    # 逆生三态经 StanceCmd.EnterReverseLifeN 进入
     stance_ids = {
-        "1": ["REBIRTH_STANCE_ONE", "REBIRTH_STANCE_ONE_POWER", "INVERSE_LIFE"],
+        "1": ["REBIRTH_STANCE_ONE", "INVERSE_LIFE"],
         "2": ["REBIRTH_STANCE_TWO", "INVERSE_LIFE"],
         "3": ["REBIRTH_STANCE_THREE", "INVERSE_LIFE"],
     }
@@ -724,39 +722,49 @@ def build_power_section(cards: list[dict], zhs_p: dict, eng_p: dict) -> list[str
         if m:
             class_by_id[pascal_to_upper_snake(m.group(1))] = f"Code/Powers/{p.name}"
 
+    all_ids = sorted(k[len(MOD_PREFIX) + 1:-len(".title")]
+                     for k in zhs_p if k.endswith(".title"))
+    ids = []
+    for pid in all_ids:
+        if pid in skip_ids:
+            continue
+        # 若已有 REBIRTH_STANCE_ONE，合并跳过重复的 REBIRTH_STANCE_ONE_POWER
+        if pid == "REBIRTH_STANCE_ONE_POWER" and "REBIRTH_STANCE_ONE" in all_ids:
+            continue
+        has_card = bool(appliers.get(pid))
+        if has_card or pid in keep_without_card:
+            ids.append(pid)
+
+    # 若逆生一重使用独立 Power 实现类，补充映射
+    if "REBIRTH_STANCE_ONE" not in class_by_id and "REBIRTH_STANCE_ONE_POWER" in class_by_id:
+        class_by_id["REBIRTH_STANCE_ONE"] = class_by_id["REBIRTH_STANCE_ONE_POWER"]
+
     lines = [
-        "## 附：Power（能力 / 状态）说明",
+        "## 附：Power 说明",
         "",
-        "> 数据来自 `localization/{zhs,eng}/powers.json` 的 title / description / smartDescription，",
-        "> 以及 `Code/Powers/**/*.cs`（实现类）。",
-        "> 说明里的 `{Amount}` 是该 power 当前的层数，由游戏运行时替换；",
-        "> `{Block:diff()}` 一类变量由施加它的卡在运行时设定（如「积砖」由磨镜成砖设为 8 → 12）。",
-        "> 「关联卡牌」只列本清单收录的卡（雪藏卡不计入）；「简版提示」为 smartDescription，与说明仅标点不同时留空。",
+        "> 仅列现役卡牌关联或战斗内有效词条（已过滤旧版姿态、内部驱动及雪藏卡词条）。",
         "",
         "| Power | 英文 | 说明 | 简版提示 | 关联卡牌 | 实现类 |",
         "|---|---|---|---|---|---|",
     ]
-    ids = sorted(k[len(MOD_PREFIX) + 1:-len(".title")]
-                 for k in zhs_p if k.endswith(".title"))
     for pid in ids:
         prefix = f"{MOD_PREFIX}-{pid}"
         name = zhs_p.get(prefix + ".title", "")
         eng = eng_p.get(prefix + ".title", "")
         desc = clean_desc(zhs_p.get(prefix + ".description", "")) or "—"
         smart = clean_desc(zhs_p.get(prefix + ".smartDescription", ""))
-        # 忽略标点差异，只有真正多出信息时才单列
         norm = lambda s: re.sub(r"[\s，。：、；！？,.:;!?]", "", s)
         a, b = norm(desc), norm(smart)
         smart_disp = smart if b and a != b and b not in a and a not in b else "—"
         linked = "、".join(dict.fromkeys(appliers.get(pid, []))) or "—"
-        impl = class_by_id.get(pid, "—（无同名实现类）")
+        impl = class_by_id.get(pid, "—")
         impl_disp = f"`{impl}`" if impl.startswith("Code/") else impl
-        english = eng or "⚠ eng 缺"
+        english = eng or "缺失"
         lines.append(
             f"| **{name}** | {english} | {desc} | {smart_disp} | {linked} | {impl_disp} |"
         )
     lines.append("")
-    lines.append(f"**共 {len(ids)} 条 Power 词条。**")
+    lines.append(f"共 {len(ids)} 条 Power 词条（已过滤 {len(all_ids) - len(ids)} 条无效或重复词条）。")
     lines.append("")
     return lines
 
@@ -811,28 +819,21 @@ def main() -> None:
         c["title_zhs"] or c["class"],
     ))
 
+    # 类名 -> 中文卡名映射（用于备注中先古转化目标翻译）
+    title_by_class = {c["class"]: (c["title_zhs"] or c["class"]) for c in cards}
+
+    playable_labels = {
+        "FindPet() != null": "需蛇花小姐在场",
+    }
+
     # ------------------------------------------------ 生成 Markdown
-    lines = []
-    lines.append("# 伊林卡牌清单（自动生成）")
-    lines.append("")
-    lines.append("> 由 `tools/gen_card_list.py` 自动抓取生成，**勿手工编辑**——卡池或数值变动后重新运行：")
-    lines.append("> `\"C:/Users/Peter_Tan/.workbuddy/binaries/python/versions/3.13.12/python.exe\" tools/gen_card_list.py`")
-    lines.append(">")
-    lines.append("> 数据来源：`Code/Cards/**/*.cs`（稀有度 / 费用 / 类型 / 目标 / 数值变量 / 升级增量）、")
-    lines.append("> `Code/Powers/**/*.cs`（power 常量）、`localization/zhs/cards.json`（卡名 / 描述模板）、")
-    lines.append("> `localization/eng/cards.json`（英文卡名）、`localization/{zhs,eng}/powers.json`（Power 附录）。")
-    lines.append(">")
-    lines.append("> **读法**：「基础效果」「升级后效果」两列都已把 `{X:diff()}` 等占位符换成**源码里的实际数值**；")
-    lines.append("> 升级列中用**加粗**标出发生变化的部分；两列文字相同记为「同基础」，")
-    lines.append("> `MaxUpgradeLevel = 0` 的牌记为「不可升级」。")
-    lines.append("> 费用列 `1 → 0` 表示升级后费用变化。")
-    lines.append("> 「关键词」列抓自源码 `WithKeyword(s)`（消耗 / 保留 / 固有 / 虚无 / 不可打出）——")
-    lines.append("> 引擎会自动把这些词条追加到游戏卡面，本地化描述模板里不写，所以清单单列；")
-    lines.append("> `消耗 → —` 表示升级移除该词条，`— → 保留` 表示升级附加，`消耗` 表示两态都有。")
-    lines.append("> 描述中的「消耗 1 层金光护体」等是资源消耗，不是这里的「消耗」词条。")
-    lines.append("> 「（战斗中显示实时数值）」对应卡面里只在战斗内出现的动态数值段，静态清单不写死它。")
-    lines.append(f"> **本清单不含雪藏牌**（Basic 且不在 StartingDeck，共 {len(hidden)} 张）。")
-    lines.append("")
+    lines = [
+        "# 伊林卡牌清单",
+        "",
+        f"> 由 `tools/gen_card_list.py` 自动生成，运行 `python tools/gen_card_list.py` 更新（未收录雪藏牌 {len(hidden)} 张）。",
+        "> 图例：加粗 = 升级后变化，`→` = 升级前后切换，`—` = 无。",
+        "",
+    ]
 
     total = 0
     for rarity in RARITY_ORDER:
@@ -853,14 +854,14 @@ def main() -> None:
             if c["no_upgrade"]:
                 notes.append("不可升级")
             if c["playable_cond"]:
-                notes.append(f"可打出条件 `{c['playable_cond']}`")
+                cond = playable_labels.get(c["playable_cond"], f"`{c['playable_cond']}`")
+                notes.append(cond)
             if c["transcends_to"]:
-                notes.append(f"经古老牙齿先古转化 → {c['transcends_to']}")
+                tname = title_by_class.get(c["transcends_to"], c["transcends_to"])
+                notes.append(f"先古转化 → {tname}")
             if c["dynamic"]:
-                notes.append("含动态数值")
+                notes.append("战斗内计算")
             notes.extend(c["hints"])
-            if c["cost_delta"] and c["cost"] == "0":
-                notes.append("升级费用 −1（已为 0）")
 
             cost_disp = ("—" if (c["rarity"] in ("Quest", "Status", "Curse")
                                  and not c["cost"].isdigit()) else c["cost"])
@@ -891,7 +892,7 @@ def main() -> None:
     stats = ", ".join(
         f"{RARITY_ZHS.get(r, r)} {len([c for c in visible if c['rarity'] == r])}"
         for r in RARITY_ORDER if any(c["rarity"] == r for c in visible))
-    lines.append(f"**本清单共 {total} 张**（{stats}）；另有雪藏牌 {len(hidden)} 张未收录。")
+    lines.append(f"**共 {total} 张**（{stats}）；另有雪藏牌 {len(hidden)} 张未收录。")
     lines.append("")
 
     kw_all = sorted(
@@ -900,9 +901,6 @@ def main() -> None:
     )
     if kw_all:
         lines.append("## 附：关键词统计")
-        lines.append("")
-        lines.append("> 基础 / 升级后两态分别计数；「变化」列是升级导致的携带张数增减。")
-        lines.append("> 无关键词的卡不计入本表；雪藏牌不参与统计。")
         lines.append("")
         lines.append("| 关键词 | 基础携带 | 升级后携带 | 变化 |")
         lines.append("|---|---|---|---|")

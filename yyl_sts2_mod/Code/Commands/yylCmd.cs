@@ -119,6 +119,7 @@ public class yylCmd
         // ★2026-12-23: 免费打出 (原版 SetToFreeThisTurn/Combat 会把能量/辉星花费归零)
         //   连带免除炁花费 —— 炁是自定义动态变量, 引擎不会自动处理。
         if (yylFreePlay.IsFreePlayed(cardSource)) return;
+        if (LeftOfSanity.TryDeferQiLoss(ctx, player, amount, source, cardSource)) return;
         var modified = yylHook.ModifyQiLoss(player, amount, out _);
         var current = player.Creature.GetPower<Qi>()?.Amount ?? 0;
         var actualLoss = Math.Min(modified, Math.Max(current, 0));

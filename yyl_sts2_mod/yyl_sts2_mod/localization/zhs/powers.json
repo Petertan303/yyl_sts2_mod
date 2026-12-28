@@ -139,5 +139,14 @@
   "YYL_STS2_MOD-CARD_SFX_DRIVER.smartDescription": "伊林的战斗配乐随出牌响起。",
   "YYL_STS2_MOD-RETURN_QI.title": "抱元",
   "YYL_STS2_MOD-RETURN_QI.description": "下回合开始时，获得{Amount}点[gold]炁[/gold]。",
-  "YYL_STS2_MOD-RETURN_QI.smartDescription": "下回合开始时，获得{Amount}点[gold]炁[/gold]。"
+  "YYL_STS2_MOD-RETURN_QI.smartDescription": "下回合开始时，获得{Amount}点[gold]炁[/gold]。",
+  "YYL_STS2_MOD-GOLDEN_THORN.title": "金光刺",
+  "YYL_STS2_MOD-GOLDEN_THORN.description": "每当[gold]金光护体[/gold]抵挡敌人的攻击伤害时，对攻击者造成抵挡量×{Amount}的伤害。",
+  "YYL_STS2_MOD-GOLDEN_THORN.smartDescription": "金光护体抵挡敌方攻击时，反弹{Amount}倍抵挡量的伤害。",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.title": "天才在左",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.description": "每回合前{Amount}张失去[gold]炁[/gold]的牌生效两次，但只失去一次[gold]炁[/gold]。",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.smartDescription": "每回合前{Amount}张失炁牌生效两次，只失一次炁。",
+  "YYL_STS2_MOD-EMPATHY.title": "共情",
+  "YYL_STS2_MOD-EMPATHY.description": "每当[gold]奶龙[/gold]获得[gold]格挡[/gold]时，你获得其{Amount}倍的[gold]格挡[/gold]。",
+  "YYL_STS2_MOD-EMPATHY.smartDescription": "奶龙获得格挡时，你获得其{Amount}倍格挡。"
 }

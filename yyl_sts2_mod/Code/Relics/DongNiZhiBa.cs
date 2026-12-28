@@ -26,7 +26,7 @@ namespace yyl_sts2_mod.Code.Relics;
 [Pool(typeof(yyl_sts2_modRelicPool))]
 public sealed class DongNiZhiBa : yylRelicModel
 {
-    public override RelicRarity Rarity => RelicRarity.Rare;
+    public override RelicRarity Rarity => RelicRarity.Shop;
 
     public override decimal ModifyBlockMultiplicative(
         Creature target,

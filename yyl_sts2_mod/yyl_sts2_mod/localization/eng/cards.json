@@ -57,7 +57,7 @@
   "YYL_STS2_MOD-CLEAR_MIND.title": "Pure Mind",
   "YYL_STS2_MOD-CLEAR_MIND.description": "Gain {Block:diff()} [gold]Block[/gold]. You cannot be afflicted with debuffs this turn.",
   "YYL_STS2_MOD-QI_BURST.title": "Qi Burst",
-  "YYL_STS2_MOD-QI_BURST.description": "Deal {Damage:diff()} damage. If you have [gold]Qi[/gold], consume 1 Qi and attack an additional time.",
+  "YYL_STS2_MOD-QI_BURST.description": "Deal {Damage:diff()} damage. If you have [gold]Qi[/gold], lose 1 [gold]Qi[/gold] and attack an additional time.",
   "YYL_STS2_MOD-QI_DISPERSAL.title": "Qi Dispersion",
   "YYL_STS2_MOD-QI_DISPERSAL.description": "Lose {QiLoss:diff()} [gold]Qi[/gold]. Gain {Energy:energyIcons()}.",
   "YYL_STS2_MOD-YIN_QI.title": "Qi Draw",
@@ -87,7 +87,7 @@
   "YYL_STS2_MOD-GUARD_STANCE.title": "Defensive Stance",
   "YYL_STS2_MOD-GUARD_STANCE.description": "Each stack of [gold]Golden Aegis[/gold] reduces damage taken by an additional {ShouShi:diff()} point, but [gold]Qi[/gold] no longer provides a damage bonus.",
   "YYL_STS2_MOD-SHI_QI.title": "Devour Qi",
-  "YYL_STS2_MOD-SHI_QI.description": "Deal {Damage:diff()} damage. If this [gold]kills[/gold], gain {QiRefund:diff()} [gold]Qi[/gold]. Costs {QiCost} [gold]Qi[/gold].",
+  "YYL_STS2_MOD-SHI_QI.description": "Lose {QiCost} [gold]Qi[/gold]. Deal {Damage:diff()} damage. If this [gold]kills[/gold], gain {QiRefund:diff()} [gold]Qi[/gold].",
   "YYL_STS2_MOD-DIVINATION.title": "Divination",
   "YYL_STS2_MOD-DIVINATION.description": "Scry {Cards:diff()} card(s). Lose {QiLoss:diff()} [gold]Qi[/gold], then draw {Draw:diff()} card(s); if you have no Qi, you only Scry.",
   "YYL_STS2_MOD-BAO_SHAN.title": "Golden Echo",
@@ -217,5 +217,11 @@
   "YYL_STS2_MOD-DONG_NI_ZHI_BA.description": "Gain the [gold]Toni's Supremacy[/gold] relic (removed at end of combat). Block you gain is always 15.",
 
 
-  "YYL_STS2_MOD-QUICKSTEP.description": "Draw {Cards:diff()} card(s)."
+  "YYL_STS2_MOD-QUICKSTEP.description": "Draw {Cards:diff()} card(s).",
+  "YYL_STS2_MOD-GOLDEN_THORN.title": "Golden Thorn",
+  "YYL_STS2_MOD-GOLDEN_THORN.description": "Gain {GoldenAegis:diff()} [gold]Golden Aegis[/gold]. Whenever [gold]Golden Aegis[/gold] prevents damage from an enemy attack, deal that much damage back to the attacker.",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.title": "Left of Sanity",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.description": "The first card you play each turn that loses [gold]Qi[/gold] takes effect twice, but loses [gold]Qi[/gold] only once.",
+  "YYL_STS2_MOD-EMPATHY.title": "Empathy",
+  "YYL_STS2_MOD-EMPATHY.description": "Whenever a [gold]Nailong[/gold] gains [gold]Block[/gold], gain the same amount of [gold]Block[/gold]."
 }

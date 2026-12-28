@@ -61,14 +61,25 @@ public sealed class InverseLife : yylPowerModel, IModifyDamageMultiplicative
         return 1m;
     }
 
-    public decimal ModifyBlockMultiplicativeCompability(
+    /// <summary>
+    ///     ★2026-12-27 修复: 旧版签名 (..., Creature? source, CardModel? cardSource) 的方法名
+    ///     是历史兼容接口遗留, 当前 v0.115 引擎的真实虚方法是
+    ///     <see cref="AbstractModel.ModifyBlockMultiplicative" />(..., CardModel?, CardPlay?),
+    ///     旧方法从未被调用 —— 表现为「逆生三重」的每回合首次格挡翻倍对所有格挡牌都不生效。
+    ///     <para>
+    ///         同时加 <c>cardPlay != null</c> 守卫防止卡面预览消费翻倍:
+    ///         <c>CalculatedBlockVar.UpdateCardPreview</c> 在战斗中手牌预览时会调
+    ///         <c>Hook.ModifyBlock</c> 并传 cardPlay=null, 不能让它把 _firstBlockUsed 提前置 true。
+    ///     </para>
+    /// </summary>
+    public override decimal ModifyBlockMultiplicative(
         Creature target,
         decimal blockAmount,
         ValueProp props,
-        Creature? source,
-        CardModel? cardSource)
+        CardModel? cardSource,
+        CardPlay? cardPlay)
     {
-        if (target == Owner && Amount >= 1 && !_firstBlockUsed[Owner])
+        if (target == Owner && Amount >= 1 && cardPlay != null && !_firstBlockUsed[Owner])
         {
             _firstBlockUsed[Owner] = true;
             return 2m;

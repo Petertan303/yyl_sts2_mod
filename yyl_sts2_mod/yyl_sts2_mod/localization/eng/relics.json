@@ -19,5 +19,8 @@
   "YYL_STS2_MOD-PEACH_CAN.title": "Yellow Peach Can",
   "YYL_STS2_MOD-SNAKE_FLOWER_MISS.title": "Snake Flower Miss",
   "YYL_STS2_MOD-SNAKE_FLOWER_MISS.description": "At the start of combat, summon Snake Flower Miss (8 HP). If she survives the combat, her Max HP increases by 3 next combat.",
-  "YYL_STS2_MOD-SNAKE_FLOWER_MISS.flavor": "The one you crushed will never grow back."
+  "YYL_STS2_MOD-SNAKE_FLOWER_MISS.flavor": "The one you crushed will never grow back.",
+  "YYL_STS2_MOD-ZHOU_TIAN_JADE.title": "Zhou Tian Jade",
+  "YYL_STS2_MOD-ZHOU_TIAN_JADE.description": "At the start of your turn, if you have at least [blue]12[/blue] [gold]Qi[/gold], draw [blue]2[/blue] additional cards.",
+  "YYL_STS2_MOD-ZHOU_TIAN_JADE.flavor": "Warm to the touch; twelve meridians run full circle on their own."
 }

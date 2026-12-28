@@ -139,5 +139,14 @@
 ,
   "YYL_STS2_MOD-RETURN_QI.title": "Origin Embrace",
   "YYL_STS2_MOD-RETURN_QI.description": "At the start of your next turn, gain {Amount} [gold]Qi[/gold].",
-  "YYL_STS2_MOD-RETURN_QI.smartDescription": "At the start of your next turn, gain {Amount} [gold]Qi[/gold]."
+  "YYL_STS2_MOD-RETURN_QI.smartDescription": "At the start of your next turn, gain {Amount} [gold]Qi[/gold].",
+  "YYL_STS2_MOD-GOLDEN_THORN.title": "Golden Thorn",
+  "YYL_STS2_MOD-GOLDEN_THORN.description": "Whenever [gold]Golden Aegis[/gold] prevents damage from an enemy attack, deal {Amount}x that damage back to the attacker.",
+  "YYL_STS2_MOD-GOLDEN_THORN.smartDescription": "Golden Aegis reflects {Amount}x prevented enemy attack damage.",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.title": "Left of Sanity",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.description": "The first {Amount} card(s) you play each turn that lose [gold]Qi[/gold] take effect twice, but lose [gold]Qi[/gold] only once.",
+  "YYL_STS2_MOD-LEFT_OF_SANITY.smartDescription": "First {Amount} Qi-losing card(s) each turn trigger twice, lose Qi once.",
+  "YYL_STS2_MOD-EMPATHY.title": "Empathy",
+  "YYL_STS2_MOD-EMPATHY.description": "Whenever a [gold]Nailong[/gold] gains [gold]Block[/gold], gain {Amount}x that much [gold]Block[/gold].",
+  "YYL_STS2_MOD-EMPATHY.smartDescription": "Gain {Amount}x Block when a Nailong gains Block."
 }

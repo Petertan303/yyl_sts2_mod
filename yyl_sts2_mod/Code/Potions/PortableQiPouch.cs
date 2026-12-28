@@ -19,6 +19,13 @@ namespace yyl_sts2_mod.Code.Potions;
 /// </summary>
 public sealed class PortableQiPouch : yyl_sts2_modPotion
 {
+    public override string CustomPackedImagePath =>
+        "res://yyl_sts2_mod/images/potions/portable_qi_pouch.png";
+    public override string CustomPackedOutlinePath =>
+        "res://yyl_sts2_mod/images/potions/outline/portable_qi_pouch_outline.png";
+    public override string CustomLargeImagePath =>
+        "res://yyl_sts2_mod/images/potions/big/portable_qi_pouch.png";
+
     public override PotionRarity Rarity => PotionRarity.Uncommon;
 
     public override PotionUsage Usage => PotionUsage.CombatOnly;

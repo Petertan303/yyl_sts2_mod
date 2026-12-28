@@ -19,5 +19,8 @@
   "YYL_STS2_MOD-PEACH_CAN.title": "黄桃罐头",
   "YYL_STS2_MOD-SNAKE_FLOWER_MISS.title": "蛇花小姐",
   "YYL_STS2_MOD-SNAKE_FLOWER_MISS.description": "战斗开始时召唤蛇花小姐，初始最大生命值为8。若战斗结束时，她仍存活，下场战斗起最大生命值增加[blue]3[/blue]。",
-  "YYL_STS2_MOD-SNAKE_FLOWER_MISS.flavor": "她喜欢你。"
+  "YYL_STS2_MOD-SNAKE_FLOWER_MISS.flavor": "她喜欢你。",
+  "YYL_STS2_MOD-ZHOU_TIAN_JADE.title": "周天玉佩",
+  "YYL_STS2_MOD-ZHOU_TIAN_JADE.description": "回合开始时，若你的[gold]炁[/gold]不少于[blue]12[/blue]点，额外抽[blue]2[/blue]张牌。",
+  "YYL_STS2_MOD-ZHOU_TIAN_JADE.flavor": "温润如初，十二经脉自成循环。"
 }

@@ -24,12 +24,12 @@ public sealed class DarkHumor(
     bool shouldShowInCardLibrary = true)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
-    public DarkHumor() : this(2, CardType.Skill, CardRarity.Rare, TargetType.Self)
+    public DarkHumor() : this(1, CardType.Skill, CardRarity.Rare, TargetType.Self)
     {
         WithPower<IntangiblePower>(1, 0);
         WithHeal(20, 0);
-        WithPower<Qi>(3, 0);
-        WithKeyword(CardKeyword.Exhaust, UpgradeType.Remove);
+        WithPower<Qi>(3, 3);
+        WithKeywords(CardKeyword.Exhaust);
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

@@ -19,10 +19,10 @@ public class Escape(
     CardType type,
     CardRarity rarity,
     TargetType targetType,
-    bool shouldShowInCardLibrary = true)
+    bool shouldShowInCardLibrary = false)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
-    public Escape() : this(0, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public Escape() : this(0, CardType.Skill, CardRarity.Basic, TargetType.Self)
     {
         WithBlock(4, 2);
     }

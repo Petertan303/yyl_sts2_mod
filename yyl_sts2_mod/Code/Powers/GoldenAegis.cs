@@ -39,6 +39,20 @@ public class GoldenAegis : yylPowerModel
     //   AfterDamageReceived 确认入账；预览不派发这两个事件。草稿与账期都取 max。
     private decimal _maxStacksUsedThisPeriod;
     private decimal _draftStacksUsed;
+    // 单次敌方攻击命中中被金光抵挡的掉血量（供「金光刺」在 AfterDamageReceived 反伤）。
+    private Creature? _lastEnemyAttackDealer;
+    private decimal _lastEnemyAttackPrevented;
+
+    /// <summary>读取并清空最近一次敌方攻击命中中被金光抵挡的掉血量。</summary>
+    public decimal ConsumeLastEnemyAttackPrevented(Creature? dealer)
+    {
+        if (dealer == null || !ReferenceEquals(dealer, _lastEnemyAttackDealer) || _lastEnemyAttackPrevented <= 0m)
+            return 0m;
+        var value = _lastEnemyAttackPrevented;
+        _lastEnemyAttackDealer = null;
+        _lastEnemyAttackPrevented = 0m;
+        return value;
+    }
 
     // ★2026-11-29 重写记账方式: 旧版用 BeforeDamageReceived 清草稿 + AfterDamageReceived
     //   入账, 但引擎当前调用顺序是 ModifyHpLostAfterOstyLate(写草稿) → BeforeDamageReceived
@@ -140,6 +154,17 @@ public class GoldenAegis : yylPowerModel
         // 草稿取 max：若引擎把多段伤害并进同一笔修正，仍只记最大的那一段。
         var prevented = amount - reduced;
         _draftStacksUsed = Math.Max(_draftStacksUsed, Math.Ceiling(prevented / perStack));
+        if (prevented > 0m && dealer != null && dealer != Owner && dealer.Side != Owner.Side
+            && props.HasFlag(ValueProp.Move) && !props.HasFlag(ValueProp.Unpowered))
+        {
+            _lastEnemyAttackDealer = dealer;
+            _lastEnemyAttackPrevented = prevented;
+        }
+        else
+        {
+            _lastEnemyAttackDealer = null;
+            _lastEnemyAttackPrevented = 0m;
+        }
         if (prevented > 0m)
         {
             var source = dealer == null || dealer == Owner

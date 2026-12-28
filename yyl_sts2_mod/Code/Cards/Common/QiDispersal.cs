@@ -24,7 +24,7 @@ public sealed class QiDispersal(
     bool shouldShowInCardLibrary = true)
     : yylCardModel(canonicalEnergyCost, type, rarity, targetType, shouldShowInCardLibrary)
 {
-    public QiDispersal() : this(0, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public QiDispersal() : this(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
         WithEnergy(2, 1);
         // 仅用于卡面显示: 这张卡要花掉的炁

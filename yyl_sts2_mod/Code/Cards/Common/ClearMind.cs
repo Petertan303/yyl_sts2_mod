@@ -30,7 +30,7 @@ public sealed class ClearMind(
 {
     public ClearMind() : this(1, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
-        WithBlock(4, 3);
+        WithBlock(5, 3);
         WithPower<PurityVeil>(1);
     }
 
