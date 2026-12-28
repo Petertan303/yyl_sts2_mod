@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using yyl_sts2_mod.Code.Abstract;
@@ -20,6 +21,27 @@ public sealed class Fervor : yylPowerModel, IModifyDamageAdditive
 
     /// <summary>每层对奶龙目标的额外伤害。</summary>
     public const int BonusDamage = 2;
+
+    /// <summary>
+    ///     描述里直接给出「层数 × 每层伤害」的结果, 避免出现「2×1」这类乘号表达式。
+    ///     (PowerModel.GetDumbHoverTip 会取本属性再注入 {Amount}, 故此处追加 {BonusDamage} 即可。)
+    /// </summary>
+    public override LocString Description
+    {
+        get
+        {
+            var desc = base.Description;
+            desc.Add("BonusDamage", BonusDamage * Amount);
+            return desc;
+        }
+    }
+
+    /// <summary>
+    ///     让 HasSmartDescription 返回 false, 使 hover tip 一律走
+    ///     <c>GetDumbHoverTip → Description</c>, 从而显示乘后的 {BonusDamage}。
+    ///     (smartDescription 本地化键仍保留以通过 STS001 静态校验, 但运行时不采用。)
+    /// </summary>
+    protected override string SmartDescriptionLocKey => Id.Entry + ".noSmartDescription";
 
     public decimal ModifyDamageAdditiveCompability(
         Creature? target,

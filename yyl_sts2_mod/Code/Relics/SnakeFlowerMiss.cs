@@ -40,10 +40,19 @@ public sealed class SnakeFlowerMiss : yylRelicModel
 
     /// <summary>篝火休息场景 (yylRest.tscn) 中 PetSprite 自身的分组名。
     ///     独立分组, 不与奶龙立绘的 yyl_rest_visual 冲突 (NodeFactory 会替换场景根)。
-    ///     火堆为斜俯视: 使用「正在睡觉的蛇花」(snake_flower_rest.png), 自带地面椭圆影,
-    ///     故不叠 ContactShadow/CharShadow; 纵向压扁 (scale 0.72, 0.56) 模拟俯视透视缩短,
-    ///     脚底锚点 (offset 0,-128) 对齐伊林地面线。</summary>
+    ///     火堆为斜俯视: 使用「正在睡觉的蛇花」(snake_flower_rest.png), 等比缩放
+    ///     (scale 0.64, 0.64, 取消压扁), 脚底锚点 (offset 0,-128) 落在伊林右上侧
+    ///     (position 93,-43)。节点顺序参照商店 yylMerchant.tscn: PetSprite 排在伊林
+    ///     Sprite2D 之前 (蛇花位于伊林图层下侧), 并挂 CharShadow (由 RestSite.png
+    ///     生成的坐姿剪影 rest_site_silhouette.png, clip_children=2 裁到蛇花轮廓内)
+    ///     表现伊林遮挡蛇花产生的阴影; 不叠脚底接触阴影。</summary>
     public const string RestVisualGroup = "yyl_rest_pet_visual";
+
+    /// <summary>
+    ///     篝火场景专属尺寸乘区: 只乘在 RestVisualGroup 上, 不影响商店 / 战斗 / 主立绘场景。
+    ///     斜俯视下火堆的参照物较小, 需要相对放大一号才与伊林身侧相称。
+    /// </summary>
+    private const float RestVisualScaleMultiplier = 2.0f;
 
     private int _bonusHp;
 
@@ -224,22 +233,26 @@ public sealed class SnakeFlowerMiss : yylRelicModel
                     // 体型随生命上限成长 (与战斗内同款公式): 场景里的 scale 是基础值,
                     // 乘成长系数后 tween 过渡 —— PetSprite 已脚底原点化 (offset=-半高),
                     // 缩放围绕脚底, 位置与脚的位置不变。
+                    // 篝火场景额外乘 RestVisualScaleMultiplier (独立乘区, 其它场景保持 1)。
                     var maxHp = SnakeFlowerMissPet.BaseHp + BonusHp;
                     var growth = Godot.Mathf.Lerp(0.5f, 2.5f, Godot.Mathf.Clamp(maxHp / 100f, 0f, 1f));
+                    var sceneMultiplier = visualGroup == RestVisualGroup ? RestVisualScaleMultiplier : 1f;
                     var baseScale = pet.Scale;
                     // 角色投影反向补偿: CharShadow 挂在 PetSprite 下 (为被蛇花轮廓裁剪),
-                    // 会继承蛇花的成长缩放 —— 但角色本身没变大, 影子应恒定。
-                    // 场景里存的是 1 倍基准, 运行时除以 growth 反向抵消。
+                    // 会继承蛇花的成长缩放与篝火专属乘区 —— 但角色本身没变大, 影子应恒定。
+                    // 场景里存的是 1 倍基准, 运行时除以 growth * sceneMultiplier 反向抵消,
+                    // 使坐姿剪影始终精确对齐伊林本体。
                     var shadowPath = visualGroup is CharacterVisualGroup or RestVisualGroup
                         ? "CharShadow"
                         : "PetSprite/CharShadow";
-                    if (node.GetNodeOrNull(shadowPath) is Sprite2D shadow && growth > 0.01f)
+                    var shadowCompensation = growth * sceneMultiplier;
+                    if (node.GetNodeOrNull(shadowPath) is Sprite2D shadow && shadowCompensation > 0.01f)
                     {
-                        shadow.Scale /= growth;
-                        shadow.Position /= growth;
+                        shadow.Scale /= shadowCompensation;
+                        shadow.Position /= shadowCompensation;
                     }
                     var tw = pet.CreateTween();
-                    tw.TweenProperty(pet, "scale", baseScale * growth, 0.35f)
+                    tw.TweenProperty(pet, "scale", baseScale * growth * sceneMultiplier, 0.35f)
                       .SetTrans(Tween.TransitionType.Back)
                       .SetEase(Tween.EaseType.Out);
                     shown++;

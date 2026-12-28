@@ -51,6 +51,9 @@ public sealed class SnakeFlower(
     public SnakeFlower() : this(-1, CardType.Quest, CardRarity.Quest, TargetType.Self)
     {
         WithKeywords(CardKeyword.Unplayable);
+        // 与「探寻」(Dowsing) 同款: 声明动态变量, 由 FloorsSeen 同步递减,
+        // 卡面用 {Battles:diff()} 实时显示剩余战斗数。
+        WithVar("Battles", CompleteAfterBattles, CompleteAfterBattles);
     }
 
     private int _floorsSeen;
@@ -83,6 +86,7 @@ public sealed class SnakeFlower(
         {
             AssertMutable();
             _floorsSeen = value;
+            DynamicVars["Battles"].BaseValue = System.Math.Max(0, CompleteAfterBattles - value);
         }
     }
 

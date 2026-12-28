@@ -27,7 +27,7 @@ texture = ExtResource("3_pet")
 
 [node name="CharShadow" type="Sprite2D" parent="PetSprite"]
 modulate = Color(0, 0, 0, 0.5)
-position = Vector2(-8.5, -177.9)
+position = Vector2(-131.3583, -158.9828)
 scale = Vector2(1.935, 1.935)
 texture = ExtResource("5_silh")
 

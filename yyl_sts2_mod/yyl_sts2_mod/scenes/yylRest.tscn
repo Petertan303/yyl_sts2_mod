@@ -1,16 +1,32 @@
-[gd_scene load_steps=5 format=3 uid="uid://can4ce04ebo7k"]
+[gd_scene load_steps=6 format=3 uid="uid://can4ce04ebo7k"]
 
-[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/ui/shadow_oval.png" id="2_shdw"]
-[ext_resource type="Texture2D" uid="uid://bobrt3teemrh7" path="res://yyl_sts2_mod/images/charui/RestSite.png" id="1_fxdon"]
+[ext_resource type="Texture2D" uid="uid://rw3lg47fx31p" path="res://yyl_sts2_mod/images/charui/RestSite.png" id="1_fxdon"]
+[ext_resource type="Texture2D" uid="uid://0ec3eynyimq4" path="res://yyl_sts2_mod/images/ui/shadow_oval.png" id="2_shdw"]
 [ext_resource type="Texture2D" uid="uid://cswagvklqyhv0" path="res://yyl_sts2_mod/images/charui/nailong_idle.png" id="3_nailong"]
-[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/snake_flower_rest.png" id="4_pet"]
+[ext_resource type="Texture2D" uid="uid://cn1hsno0sh3rd" path="res://yyl_sts2_mod/images/pets/snake_flower_rest.png" id="4_pet"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/ui/rest_site_silhouette.png" id="6_silh"]
 
 [node name="YylRest" type="Node2D" groups=["yyl_rest_visual"]]
 
 [node name="Shadow" type="Sprite2D" parent="."]
+visible = false
 position = Vector2(5, 86)
 scale = Vector2(0.94, 0.94)
 texture = ExtResource("2_shdw")
+
+[node name="PetSprite" type="Sprite2D" parent="." groups=["yyl_rest_pet_visual"]]
+visible = false
+clip_children = 2
+position = Vector2(93, -43)
+scale = Vector2(0.64, 0.64)
+texture = ExtResource("4_pet")
+offset = Vector2(0, -128)
+
+[node name="CharShadow" type="Sprite2D" parent="PetSprite"]
+modulate = Color(0, 0, 0, 0.5)
+position = Vector2(-137.5, -64.0625)
+scale = Vector2(2.2615383, 2.2615383)
+texture = ExtResource("6_silh")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(5, -84)
@@ -22,13 +38,6 @@ visible = false
 position = Vector2(5, -84)
 scale = Vector2(0.69, 0.69)
 texture = ExtResource("3_nailong")
-
-[node name="PetSprite" type="Sprite2D" parent="." groups=["yyl_rest_pet_visual"]]
-visible = false
-position = Vector2(104, 80)
-offset = Vector2(0, -128)
-scale = Vector2(0.72, 0.56)
-texture = ExtResource("4_pet")
 
 [node name="ControlRoot" type="Control" parent="."]
 layout_mode = 3

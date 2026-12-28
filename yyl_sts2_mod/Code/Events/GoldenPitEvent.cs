@@ -12,6 +12,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Acts;
+using MegaCrit.Sts2.Core.Models.Enchantments;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Rewards;
 using MegaCrit.Sts2.Core.Runs;
@@ -19,14 +20,15 @@ using MegaCrit.Sts2.Core.ValueProps;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 using yyl_sts2_mod.Code.Cards.Basic;
-using yyl_sts2_mod.Code.Enchantments;
+using YylCharacter = yyl_sts2_mod.Code.Character.yyl_sts2_mod;
 
 namespace yyl_sts2_mod.Code.Events;
 
 /// <summary>
 ///     事件「坑边的金光」—— 崖底的金光里，有个穿得奇奇怪怪的女孩在填土，坑沿上伸出一只手。
 ///     <list type="bullet">
-///         <item>默默离开 → 升级牌组里的「金光咒」；若它已升级，改为附魔「炁脉」。</item>
+///         <item>默默离开 → 按牌组中「金光咒」的状态展示不同文案：未升级则升级，
+///               已升级则附魔原版「余烬」（0 费 + 永恒）；无金光咒或已附魔时给出相应提示。</item>
 ///         <item>上前询问 → 第一选项在「挨一铲子」/「塞钱」里随机出现一种（引擎事件级 Rng），
 ///               第二选项「以金光咒相抵」仅在牌组里有已升级的金光咒时可选；
 ///               抵挡不付出代价。三条路最后都给 2 份标准卡牌奖励。</item>
@@ -35,9 +37,12 @@ namespace yyl_sts2_mod.Code.Events;
 ///         铲子伤害按进阶分档：进阶 5（<see cref="AscensionLevel.AscendersBane"/>）以下 4 点，
 ///         及以上 6 点；用 <c>AscensionHelper.GetValueIfAscension</c> 在事件开始时重算，
 ///         并据 <c>HasAscension</c> 选 SHOVEL / SHOVEL_HIGH 两套本地化键。
+///         选项一的描述同样按牌组中金光咒的状态切 LEAVE_UPGRADE / LEAVE_ENCHANT /
+///         LEAVE_NO_CHARM / LEAVE_ALREADY_ENCHANTED 四套键（见 <see cref="LeaveOptionKey"/>）。
 ///     </para>
 ///     <para>
-///         只有当前生命 &gt; 20 且金币 &gt;= 100 时才会出现（见 <see cref="IsAllowed"/>）。
+///         只有队伍中有伊林、且所有玩家当前生命 &gt; 20、金币 &gt;= 100 时才会出现
+///         （见 <see cref="IsAllowed"/>）。
 ///     </para>
 ///     <para>
 ///         注册全部三幕（Overgrowth / Underdocks / Glory）＝ 任意层都可能遇到。
@@ -48,7 +53,9 @@ namespace yyl_sts2_mod.Code.Events;
 ///     <para>
 ///         「不可选」用引擎既有机制：<c>EventOption</c> 构造里
 ///         <c>IsLocked = (onChosen == null)</c>（已核对 sts2.dll 的 IL：ldnull; ceq; stfld），
-///         所以条件不满足时传空回调即可让按钮变灰，而不是把选项从列表里删掉。
+///         所以条件不满足时传空回调即可让按钮变灰，而不是把选项从列表里删掉；
+///         选项一（无金光咒 / 已升级且已附魔）与询问页的「以金光咒相抵」都用这套机制，
+///         描述文案仍正常显示。
 ///     </para>
 /// </summary>
 [RegisterActEvent(typeof(Overgrowth))]
@@ -68,11 +75,12 @@ public sealed class GoldenPitEvent : ModEventTemplate
     private const decimal HighAscensionDamage = 6m;
 
     /// <summary>
-    ///     准入条件：当前生命严格大于 20、金币大于等于 100。
+    ///     准入条件：队伍中至少有一位伊林，且所有玩家当前生命严格大于 20、金币大于等于 100。
     ///     生成下一个事件房间时 <c>RoomSet.EnsureNextEventIsValid</c> 会调用
     ///     <c>EventModel.IsAllowed(IRunState)</c>，返回 false 就抽不到本事件。
     ///     血量用 <c>CurrentHp</c>（不是最大生命）；联机按原版
-    ///     <c>StoneOfAllTime</c> / <c>DenseVegetation</c> 的口径要求所有玩家都满足。
+    ///     <c>StoneOfAllTime</c> / <c>DenseVegetation</c> 的口径要求所有玩家都满足血量/金币，
+    ///     角色条件用 Any（队伍里有伊林即可，不要求全员伊林）。
     /// </summary>
     private const int HpExclusiveLowerBound = 20;
     private const int MinGold = 100;
@@ -82,6 +90,7 @@ public sealed class GoldenPitEvent : ModEventTemplate
         try
         {
             return runState.Players.Count > 0 &&
+                   runState.Players.Any(p => p.Character?.Id.Entry == YylCharacter.CharacterId) &&
                    runState.Players.All(p =>
                        p.Creature.CurrentHp > HpExclusiveLowerBound && p.Gold >= MinGold);
         }
@@ -103,7 +112,8 @@ public sealed class GoldenPitEvent : ModEventTemplate
     ///         <c>GetOptionTitle/GetOptionDescription</c> 只是 <c>LocString.GetIfExists</c>、
     ///         <c>L10NLookup</c> 只是 <c>new LocString</c>，都不会自动给事件的 LocString 挂
     ///         DynamicVars，占位符会原样显示。所以 events.json 里把 4/6 点生命 / 60 金币 /
-    ///         金光咒写成固定文字，铲子按进阶选两套键；改数值要同步改 zhs+eng 的 events.json。
+    ///         金光咒写成固定文字，铲子按进阶选两套键、默默离开按金光咒状态选四套键；
+    ///         改数值要同步改 zhs+eng 的 events.json。
     ///     </para>
     /// </summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -157,18 +167,58 @@ public sealed class GoldenPitEvent : ModEventTemplate
         return Task.CompletedTask;
     }
 
-    protected override IReadOnlyList<EventOption> GenerateInitialOptions() =>
-    [
-        new(
-            this,
-            LeaveQuietly,
-            $"{KeyPrefix}.pages.INITIAL.options.LEAVE",
-            HoverTipFactory.FromCardWithCardHoverTips<GoldenCharm>()
-        ),
-        new(this, StepForward, $"{KeyPrefix}.pages.INITIAL.options.ASK")
-    ];
+    /// <summary>
+    ///     选项一描述按牌组中金光咒的状态切 key。事件 LocString 不挂 DynamicVars，
+    ///     所以不能用占位符，只能像 <see cref="ShovelOptionKey"/> 一样按条件选完整键。
+    /// </summary>
+    private string LeaveOptionKey
+    {
+        get
+        {
+            var card = FindGoldenCharm();
+            if (card is null) return $"{KeyPrefix}.pages.INITIAL.options.LEAVE_NO_CHARM";
+            if (!card.IsUpgraded) return $"{KeyPrefix}.pages.INITIAL.options.LEAVE_UPGRADE";
+            return card.Enchantment is null
+                ? $"{KeyPrefix}.pages.INITIAL.options.LEAVE_ENCHANT"
+                : $"{KeyPrefix}.pages.INITIAL.options.LEAVE_ALREADY_ENCHANTED";
+        }
+    }
 
-    /// <summary>选项一：不作声退回去 —— 升级金光咒；已升级则改附魔炁脉。</summary>
+    /// <summary>
+    ///     选项一是否可选：牌组里有可升级（未附魔）或可附魔（已升级未附魔）的金光咒。
+    ///     没有金光咒、或金光咒已升级且已附魔时返回 false，按钮变灰但仍显示提示文案。
+    /// </summary>
+    private bool CanLeaveQuietly()
+    {
+        var card = FindGoldenCharm();
+        return card is not null && (!card.IsUpgraded || card.Enchantment is null);
+    }
+
+    protected override IReadOnlyList<EventOption> GenerateInitialOptions()
+    {
+        var card = FindGoldenCharm();
+        // 回调为 null ⇒ EventOption.IsLocked = true ⇒ 按钮灰掉，描述仍按 LeaveOptionKey 显示。
+        Func<Task>? leaveHandler = CanLeaveQuietly() ? LeaveQuietly : null;
+        // 与遗物「营养汤」一致：金光咒已升级、即将附魔余烬时，把余烬附魔效果也挂上悬浮提示。
+        IEnumerable<IHoverTip> hoverTips = HoverTipFactory.FromCardWithCardHoverTips<GoldenCharm>();
+        if (card is { IsUpgraded: true, Enchantment: null })
+            hoverTips = hoverTips.Concat(HoverTipFactory.FromEnchantment<TezcatarasEmber>(1));
+
+        return
+        [
+            new(this, leaveHandler!, LeaveOptionKey, hoverTips),
+            new(this, StepForward, $"{KeyPrefix}.pages.INITIAL.options.ASK")
+        ];
+    }
+
+    /// <summary>
+    ///     选项一：不作声退回去 —— 升级金光咒；已升级则改附魔原版「余烬」
+    ///     (<see cref="TezcatarasEmber"/>)：耗能降为 0 并获得永恒。
+    ///     <para>
+    ///         余烬的额外伤害只对攻击牌生效，金光咒是技能牌故不触发；
+    ///         但附魔描述是原版固定文案，卡面仍会显示该行。
+    ///     </para>
+    /// </summary>
     private Task LeaveQuietly()
     {
         var page = "LEFT_UPGRADED";
@@ -179,9 +229,13 @@ public sealed class GoldenPitEvent : ModEventTemplate
             {
                 page = "NO_CHARM";
             }
+            else if (card.IsUpgraded && card.Enchantment is not null)
+            {
+                page = "LEFT_ALREADY_ENCHANTED";
+            }
             else if (card.IsUpgraded)
             {
-                CardCmd.Enchant<QiMeridian>(card, 1m);
+                CardCmd.Enchant<TezcatarasEmber>(card, 1m);
                 page = "LEFT_ENCHANTED";
             }
             else
@@ -296,8 +350,15 @@ public sealed class GoldenPitEvent : ModEventTemplate
         }
     }
 
+    /// <summary>
+    ///     按「已升级未附魔 → 未升级未附魔 → 任意金光咒」的优先级挑目标，
+    ///     与 <see cref="LeaveOptionKey"/> 的文案分支保持一致，避免牌组有多张金光咒时
+    ///     命中已附魔的那张导致 <c>CardCmd.Enchant</c> 抛异常。
+    /// </summary>
     private CardModel? FindGoldenCharm() =>
-        Owner?.Deck.Cards.FirstOrDefault(c => c is GoldenCharm);
+        Owner?.Deck.Cards.FirstOrDefault(c => c is GoldenCharm && c.IsUpgraded && c.Enchantment is null)
+        ?? Owner?.Deck.Cards.FirstOrDefault(c => c is GoldenCharm && !c.IsUpgraded && c.Enchantment is null)
+        ?? Owner?.Deck.Cards.FirstOrDefault(c => c is GoldenCharm);
 
     private bool HasUpgradedGoldenCharm() =>
         Owner?.Deck.Cards.Any(c => c is GoldenCharm && c.IsUpgraded) ?? false;

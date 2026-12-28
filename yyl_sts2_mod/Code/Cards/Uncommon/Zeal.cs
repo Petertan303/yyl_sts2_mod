@@ -25,6 +25,8 @@ public sealed class Zeal(
     public Zeal() : this(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
     {
         WithPower<Fervor>(1, 1);
+        // 卡面直接显示「2→4」点额外伤害 (Fervor.BonusDamage × 层数), 不写 2×层数。
+        WithVar("BonusDamage", Powers.Fervor.BonusDamage, Powers.Fervor.BonusDamage);
     }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
