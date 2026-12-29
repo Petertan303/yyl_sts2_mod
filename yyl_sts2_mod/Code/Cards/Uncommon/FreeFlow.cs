@@ -1,9 +1,12 @@
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using BaseLib.Abstracts;
 using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
 using yyl_sts2_mod.Code.Abstract;
 using yyl_sts2_mod.Code.Character;
 using yyl_sts2_mod.Code.Commands;
@@ -13,13 +16,12 @@ using yyl_sts2_mod.Code.Utils;
 namespace yyl_sts2_mod.Code.Cards.Uncommon;
 
 /// <summary>
-///     通畅: 0 费, 失去 2 炁, 抽 2 → 3 张。过牌引擎。
-///     ★2026-12-24 用户定调: 费用 1→0, 失炁 1→2 (产炁变多后把成本从能量挪到炁),
-///     抽牌 2→3 与"抽到的诅咒/状态牌立即消耗"不变。
-///     (历史: 2026-11-22 抽牌由 3→4 下调为 2→3, 当时因行炁联动下 1 炁换 4-5 抽过强。)
+///     通畅: 0 费, 失去 2 炁, 抽 2 → 3 张。
+///     ★2026-12-29 用户定调: 抽到的诅咒/状态牌立即消耗, 并且**每消耗 1 张就补抽 1 张**
+///     填补空缺 (补抽到的废牌继续消耗补抽, 直至不再抽到废牌)。纯即时结算, 不挂常驻能力,
+///     与卜卦 (1 费 0 炁 预视+抽 2) 拉开定位。
 ///     <para>
-///         行炁按失炁次数触发 (与失几点无关), 故失 2 炁仍只额外抽 2 张;
-///         丹噬按实际失炁量结算, 失 2 炁使中毒翻倍。
+///         行炁按失炁次数触发 (与失几点无关), 丹噬按实际失炁量结算, 失 2 炁使中毒翻倍。
 ///     </para>
 /// </summary>
 [Pool(typeof(yyl_sts2_modCardPool))]
@@ -48,14 +50,26 @@ public sealed class FreeFlow(
             var drawn = await CommonActions.Draw(this, choiceContext);
             if (drawn == null) return;
 
-            // ★抽到的诅咒/状态牌立即消耗 (拷贝成 List: Exhaust 会改牌堆)。
+            // ★抽到的诅咒/状态牌立即消耗, 每消耗 1 张补抽 1 张填补空缺。
+            //   补抽到的废牌继续消耗补抽, 直到不再抽到废牌 (废牌有限, 必然收敛)。
             try
             {
-                foreach (var card in drawn.ToList())
+                var batch = drawn.ToList();
+                while (batch.Count > 0)
                 {
-                    if (card == null) continue;
-                    if (card.Type is CardType.Curse or CardType.Status)
-                        await CardCmd.Exhaust(choiceContext, card);
+                    var exhausted = 0;
+                    foreach (var card in batch)
+                    {
+                        if (card == null) continue;
+                        if (card.Type is CardType.Curse or CardType.Status)
+                        {
+                            await CardCmd.Exhaust(choiceContext, card);
+                            exhausted++;
+                        }
+                    }
+                    if (exhausted <= 0) break;
+                    var refill = await CardPileCmd.Draw(choiceContext, exhausted, Owner);
+                    batch = refill == null ? new List<CardModel>() : refill.ToList();
                 }
             }
             catch (System.Exception ex)

@@ -41,7 +41,8 @@ public class yyl_sts2_mod : PlaceholderCharacterModel
     public override Color EnergyLabelOutlineColor => new("004f04FF");
 
     public override CharacterGender Gender => CharacterGender.Masculine;
-    public override int StartingHp => 85;
+    // 2026-12-29 用户定调: 85 → 75 (对标原版机器人/储君, 高于静默猎手 70, 保留自伤缓冲)
+    public override int StartingHp => 75;
 
     public override IEnumerable<CardModel> StartingDeck =>
     [
