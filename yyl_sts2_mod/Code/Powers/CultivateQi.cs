@@ -26,6 +26,9 @@ public sealed class CultivateQi : yylPowerModel, IGainQi
 
     public int ModifyQiGain(Player player, int amount)
     {
+        // ★联机守卫: yylHook.Modify 遍历全场监听者, 队友得炁不该由本玩家的养炁加成
+        //   (与温养 / 行炁 / 丹噬同口径)。
+        if (player != Owner.Player) return amount;
         // +1 extra Qi per gain event, per stack of CultivateQi.
         return amount + Amount;
     }

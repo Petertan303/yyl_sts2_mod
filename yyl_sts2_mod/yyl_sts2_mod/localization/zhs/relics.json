@@ -5,7 +5,7 @@
   "YYL_STS2_MOD-DONG_NI_ZHI_BA.description": "你获得的格挡恒定为16。",
   "YYL_STS2_MOD-DONG_NI_ZHI_BA.flavor": "这似乎是一个神圣的数字。",
   "YYL_STS2_MOD-DONG_NI_ZHI_BA.title": "东尼之霸",
-  "YYL_STS2_MOD-GILDED_MIRROR.description": "每当你获得[gold]金光护体[/gold]，便获得等同于当前[gold]金光护体[/gold]层数的[gold]格挡[/gold]。",
+  "YYL_STS2_MOD-GILDED_MIRROR.description": "每当你获得[gold]金光护体[/gold]，便获得等同于当前[gold]金光护体[/gold]层数的[gold]格挡[/gold]（每次最多10点）。",
   "YYL_STS2_MOD-GILDED_MIRROR.flavor": "镜背覆着一层薄金，倒映出整个世界。",
   "YYL_STS2_MOD-GILDED_MIRROR.title": "鎏金镜",
   "YYL_STS2_MOD-NAILONG_REARING.description": "每击杀1个[gold]奶龙[/gold]，你攻击[gold]奶龙[/gold]时造成的伤害提高[blue]3%[/blue]。最多叠加[blue]20[/blue]层。",

@@ -14,10 +14,12 @@ namespace yyl_sts2_mod.Code.Relics;
 
 /// <summary>
 ///     鎏金镜（罕见）：每当你获得[gold]金光护体[/gold]层数，
-///     获得等同于<b>当前持有</b>金光护体层数的格挡。
+///     获得等同于<b>当前持有</b>金光护体层数的格挡，单次最多 10 点。
 ///     <para>
 ///         效果在「获得之后」结算（用户定调 2026-11-07）：读的是加完层数后的总量，
 ///         而不是本次的增量。例如原有 2 层、打出金光符 +2 变成 4 层 → 获得 4 点格挡。
+///         ★2026-12-30 用户定调: 单次上限 <see cref="MaxBlockPerTrigger" /> = 10,
+///         防止高持有量（尤其返照翻倍链）下每次产金光都按总量给格挡导致数值爆炸。
 ///     </para>
 ///     <para>
 ///         ★ 为什么用 <c>AfterPowerAmountChanged</c> 而不是 <c>AfterApplied</c>：
@@ -43,6 +45,9 @@ namespace yyl_sts2_mod.Code.Relics;
 [Pool(typeof(yyl_sts2_modRelicPool))]
 public sealed class GildedMirror : yylRelicModel
 {
+    /// <summary>单次触发的格挡上限 (持有量超过 10 层时按 10 结算)。</summary>
+    public const int MaxBlockPerTrigger = 10;
+
     public override RelicRarity Rarity => RelicRarity.Uncommon;
 
     public override async Task AfterPowerAmountChanged(
@@ -62,7 +67,9 @@ public sealed class GildedMirror : yylRelicModel
             var stacks = power.Amount;
             if (stacks <= 0m) return;
 
-            await CreatureCmd.GainBlock(Owner.Creature, stacks, ValueProp.Unpowered, null);
+            // 单次上限 10 点：保留「按当前持有量」的口径，压平高持有量下的二次增长。
+            var block = Math.Min(stacks, MaxBlockPerTrigger);
+            await CreatureCmd.GainBlock(Owner.Creature, block, ValueProp.Unpowered, null);
             Flash(); // 纯视觉，放最后：即使闪光失败也不影响格挡结算
         }
         catch (Exception ex)

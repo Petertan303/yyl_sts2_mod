@@ -631,8 +631,14 @@ def render_desc(template: str, vars_: dict, upgraded: bool, warns: list[str], cl
     dynamic = bool(RE_INCOMBAT.search(s))
     s = RE_INCOMBAT.sub("", s)
 
-    s = RE_IFUPGRADED.sub(
-        lambda m: ("**" + m.group(1) + "**") if upgraded else "", s)
+    def repl_if_upgraded(m):
+        body = m.group(1)
+        if "|" in body:
+            up_part, base_part = body.split("|", 1)
+            return ("**" + up_part + "**") if upgraded else base_part
+        return ("**" + body + "**") if upgraded else ""
+
+    s = RE_IFUPGRADED.sub(repl_if_upgraded, s)
     s = RE_ENERGYPREFIX.sub("能量", s)
 
     def diff(m):

@@ -5,7 +5,7 @@
   "YYL_STS2_MOD-DONG_NI_ZHI_BA.description": "Block you gain is always 16.",
   "YYL_STS2_MOD-DONG_NI_ZHI_BA.flavor": "This seems to be a sacred number.",
   "YYL_STS2_MOD-DONG_NI_ZHI_BA.title": "Toni's Supremacy",
-  "YYL_STS2_MOD-GILDED_MIRROR.description": "Whenever you gain [gold]Golden Aegis[/gold], gain [gold]Block[/gold] equal to your current [gold]Golden Aegis[/gold] stacks.",
+  "YYL_STS2_MOD-GILDED_MIRROR.description": "Whenever you gain [gold]Golden Aegis[/gold], gain [gold]Block[/gold] equal to your current [gold]Golden Aegis[/gold] stacks (max 10 per trigger).",
   "YYL_STS2_MOD-GILDED_MIRROR.flavor": "A thin layer of gold coats its back, reflecting the entire world.",
   "YYL_STS2_MOD-GILDED_MIRROR.title": "Gilded Mirror",
   "YYL_STS2_MOD-NAILONG_REARING.description": "Each time you kill a [gold]Nailong[/gold], gain 1 stack (max [blue]20[/blue]). Each stack increases damage you deal to [gold]Nailong[/gold] by [blue]3%[/blue].",
