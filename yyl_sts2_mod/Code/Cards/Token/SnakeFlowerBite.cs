@@ -104,29 +104,49 @@ public sealed class SnakeFlowerBite(
 
             for (var i = 0; i < HitCount; i++)
             {
-                // 先定单体外攻 (必须在 From* 之前 —— FromMonster 会强制 TargetingAllOpponents),
-                // 再用 FromCard 挂上 ModelSource/CardPlay, 最后把攻击者替换成蛇花小姐:
-                // 伤害归属宠物 → 不经过炁增伤, 也不触发"玩家造成伤害"类效果。
-                var cmd = DamageCmd.Attack(damage)
-                    .Targeting(target)
-                    .WithValueProp(ValueProp.Move)
-                    .FromCard(this, cardPlay);
-
-                if (!TrySwapAttacker(cmd, pet))
+                // ★2026-12-30 逐段容错: 第 1 段命中「蜂群术士 / 人体蜂房」时,
+                //   宠物受击触发 PersonalHivePower.AfterDamageReceived 生成 Dazed 若抛异常,
+                //   旧写法被外层 catch 吞掉 ⇒ 只打 1 段就停、后续虚弱脆弱全丢。
+                //   每段独立 try/catch, 单段异常只记日志, 不影响后续段与 debuff。
+                try
                 {
-                    MainFile.Logger.Warn("[yyl_sts2_mod] 蛇花咬: 攻击者替换失败, 本次按玩家出手。");
-                }
+                    // 先定单体外攻 (必须在 From* 之前 —— FromMonster 会强制 TargetingAllOpponents),
+                    // 再用 FromCard 挂上 ModelSource/CardPlay, 最后把攻击者替换成蛇花小姐:
+                    // 伤害归属宠物 → 不经过炁增伤, 也不触发"玩家造成伤害"类效果。
+                    var cmd = DamageCmd.Attack(damage)
+                        .Targeting(target)
+                        .WithValueProp(ValueProp.Move)
+                        .FromCard(this, cardPlay);
 
-                cmd.WithHitFx("vfx/vfx_bite");
-                await cmd.Execute(choiceContext);
+                    if (!TrySwapAttacker(cmd, pet))
+                    {
+                        MainFile.Logger.Warn("[yyl_sts2_mod] 蛇花咬: 攻击者替换失败, 本次按玩家出手。");
+                    }
+
+                    cmd.WithHitFx("vfx/vfx_bite");
+                    await cmd.Execute(choiceContext);
+                    MainFile.Logger.Info($"[yyl_sts2_mod][蛇花咬] 第 {i + 1}/{HitCount} 段完成");
+                }
+                catch (System.Exception segEx)
+                {
+                    MainFile.Logger.Error(
+                        $"[yyl_sts2_mod][蛇花咬] 第 {i + 1}/{HitCount} 段异常 (继续后续段): {segEx}");
+                }
             }
 
             // ★2026-12-10: 还原原版蛇花 debuff —— 2 层虚弱 + 2 层脆弱。
-            await PowerCmd.Apply<WeakPower>(choiceContext, target, WeakAmount, pet, this);
-            await PowerCmd.Apply<FrailPower>(choiceContext, target, FrailAmount, pet, this);
-            MainFile.Logger.Info(
-                $"[yyl_sts2_mod][蛇花咬] 目标={target?.GetType().Name ?? "null"} 施加虚弱={WeakAmount} 脆弱={FrailAmount} " +
-                $"实际(虚弱={target?.GetPower<WeakPower>()?.Amount ?? -1m}, 脆弱={target?.GetPower<FrailPower>()?.Amount ?? -1m})");
+            try
+            {
+                await PowerCmd.Apply<WeakPower>(choiceContext, target, WeakAmount, pet, this);
+                await PowerCmd.Apply<FrailPower>(choiceContext, target, FrailAmount, pet, this);
+                MainFile.Logger.Info(
+                    $"[yyl_sts2_mod][蛇花咬] 目标={target?.GetType().Name ?? "null"} 施加虚弱={WeakAmount} 脆弱={FrailAmount} " +
+                    $"实际(虚弱={target?.GetPower<WeakPower>()?.Amount ?? -1m}, 脆弱={target?.GetPower<FrailPower>()?.Amount ?? -1m})");
+            }
+            catch (System.Exception debuffEx)
+            {
+                MainFile.Logger.Error($"[yyl_sts2_mod][蛇花咬] 施加虚弱/脆弱失败: {debuffEx}");
+            }
         }
         catch (Exception ex)
         {
