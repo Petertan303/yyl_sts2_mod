@@ -1,41 +1,109 @@
-[gd_scene load_steps=9 format=3 uid="uid://dceis6nnll6dk"]
+[gd_scene load_steps=49 format=3 uid="uid://dceis6nnll6dk"]
 
-[ext_resource type="Texture2D" uid="uid://cqy3tsku472er" path="res://yyl_sts2_mod/images/pets/snake_flower_miss.png" id="1_body"]
-[ext_resource type="Texture2D" uid="uid://eo8shc4d5q62" path="res://yyl_sts2_mod/images/pets/attack_1.png" id="1_nb7qk"]
-[ext_resource type="Texture2D" uid="uid://csh0npyrv515o" path="res://yyl_sts2_mod/images/pets/attack_2.png" id="2_ro0fm"]
-[ext_resource type="Texture2D" uid="uid://q610b28lxxgg" path="res://yyl_sts2_mod/images/pets/attack_3.png" id="3_clge2"]
-[ext_resource type="Texture2D" uid="uid://ccinl0ihbweo2" path="res://yyl_sts2_mod/images/pets/attack_4.png" id="4_it64y"]
-[ext_resource type="Texture2D" uid="uid://cougkujf1kj26" path="res://yyl_sts2_mod/images/pets/attack_5.png" id="5_mgyxx"]
-[ext_resource type="Texture2D" uid="uid://cg0v0jeug2lm4" path="res://yyl_sts2_mod/images/pets/dead.png" id="6_ro0fm"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_01.png" id="idle_01"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_02.png" id="idle_02"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_03.png" id="idle_03"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_04.png" id="idle_04"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_05.png" id="idle_05"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_06.png" id="idle_06"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_07.png" id="idle_07"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_08.png" id="idle_08"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_09.png" id="idle_09"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_10.png" id="idle_10"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_11.png" id="idle_11"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_12.png" id="idle_12"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_13.png" id="idle_13"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_14.png" id="idle_14"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_15.png" id="idle_15"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_16.png" id="idle_16"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_17.png" id="idle_17"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_18.png" id="idle_18"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_19.png" id="idle_19"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_20.png" id="idle_20"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_21.png" id="idle_21"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_22.png" id="idle_22"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_23.png" id="idle_23"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_24.png" id="idle_24"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_25.png" id="idle_25"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/idle_26.png" id="idle_26"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_01.png" id="attack_01"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_02.png" id="attack_02"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_03.png" id="attack_03"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_04.png" id="attack_04"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_05.png" id="attack_05"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_06.png" id="attack_06"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_07.png" id="attack_07"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_08.png" id="attack_08"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_09.png" id="attack_09"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_10.png" id="attack_10"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_11.png" id="attack_11"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_12.png" id="attack_12"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_13.png" id="attack_13"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_14.png" id="attack_14"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/attack_15.png" id="attack_15"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/hurt_01.png" id="hurt_01"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/hurt_02.png" id="hurt_02"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/hurt_03.png" id="hurt_03"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/hurt_04.png" id="hurt_04"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/hurt_05.png" id="hurt_05"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/pets/sts1_snake/hurt_06.png" id="hurt_06"]
+[ext_resource type="Texture2D" uid="uid://cg0v0jeug2lm4" path="res://yyl_sts2_mod/images/pets/dead.png" id="dead_img"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_sm"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_nb7qk")
+"texture": ExtResource("attack_01")
 }, {
 "duration": 1.0,
-"texture": ExtResource("2_ro0fm")
+"texture": ExtResource("attack_02")
 }, {
 "duration": 1.0,
-"texture": ExtResource("3_clge2")
+"texture": ExtResource("attack_03")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_it64y")
-}, {
-"duration": 2.0,
-"texture": ExtResource("5_mgyxx")
+"texture": ExtResource("attack_04")
 }, {
 "duration": 1.0,
-"texture": ExtResource("1_nb7qk")
+"texture": ExtResource("attack_05")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_06")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_07")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_09")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_14")
+}, {
+"duration": 1.0,
+"texture": ExtResource("attack_15")
 }],
 "loop": false,
 "name": &"attack",
-"speed": 10.0
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("6_ro0fm")
+"texture": ExtResource("dead_img")
 }],
 "loop": true,
 "name": &"dead_loop",
@@ -43,41 +111,122 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_body")
+"texture": ExtResource("hurt_01")
 }, {
 "duration": 1.0,
-"texture": ExtResource("2_ro0fm")
-}, {
-"duration": 4.0,
-"texture": ExtResource("3_clge2")
+"texture": ExtResource("hurt_03")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_ro0fm")
+"texture": ExtResource("hurt_05")
+}, {
+"duration": 1.0,
+"texture": ExtResource("dead_img")
 }],
 "loop": false,
 "name": &"die",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_body")
+"texture": ExtResource("hurt_01")
 }, {
 "duration": 1.0,
-"texture": ExtResource("1_body")
-}, {
-"duration": 5.0,
-"texture": ExtResource("3_clge2")
+"texture": ExtResource("hurt_02")
 }, {
 "duration": 1.0,
-"texture": ExtResource("1_body")
+"texture": ExtResource("hurt_03")
+}, {
+"duration": 1.0,
+"texture": ExtResource("hurt_04")
+}, {
+"duration": 1.0,
+"texture": ExtResource("hurt_05")
+}, {
+"duration": 1.0,
+"texture": ExtResource("hurt_06")
 }],
 "loop": false,
 "name": &"hurt",
-"speed": 5.0
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_body")
+"texture": ExtResource("idle_01")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_02")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_03")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_04")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_05")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_06")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_07")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_09")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_14")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_15")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_16")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_17")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_18")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_19")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_20")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_21")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_22")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_23")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_24")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_25")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle_26")
 }],
 "loop": true,
 "name": &"idle_loop",
@@ -91,9 +240,9 @@ metadata/_edit_group_ = true
 unique_name_in_owner = true
 scale = Vector2(0.9, 0.9)
 sprite_frames = SubResource("SpriteFrames_sm")
-animation = &"attack"
+animation = &"idle_loop"
 autoplay = "idle_loop"
-offset = Vector2(0, -124)
+offset = Vector2(58, -115)
 
 [node name="Bounds" type="Control" parent="."]
 unique_name_in_owner = true

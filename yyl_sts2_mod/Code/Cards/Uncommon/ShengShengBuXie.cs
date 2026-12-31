@@ -115,8 +115,30 @@ public sealed class ShengShengBuXie(
             $"卡面基础伤害={totalDamage}, 最终伤害={finalDamage}, 前摇={preDelay:0.00}s");
         if (preDelay > 0f)
         {
-            await Cmd.Wait(preDelay);
+            // 有聚光灯前摇时：前摇期间双手举刀蓄力，落击瞬间力劈华山下斩并自动恢复待机。
+            var playingHeavyCharge = yylAnim.PlayCustom(Owner.Creature, yylAnim.HeavyAttackCharge, returnToIdle: false);
+            try
+            {
+                await Cmd.Wait(preDelay);
+                if (playingHeavyCharge)
+                {
+                    if (!yylAnim.PlayCustom(Owner.Creature, yylAnim.HeavyAttackSlash, returnToIdle: true))
+                        yylAnim.ReturnToIdle(Owner.Creature);
+                    playingHeavyCharge = false;
+                }
+            }
+            finally
+            {
+                if (playingHeavyCharge)
+                    yylAnim.ReturnToIdle(Owner.Creature);
+            }
+
             yylVfx.BigSlash(cardPlay.Target);
+        }
+        else
+        {
+            // 伤害低于前摇阈值时，仍播放一气呵成的通用重击动画。
+            yylAnim.PlayCustom(Owner.Creature, yylAnim.HeavyAttack, returnToIdle: true);
         }
 
         // ★与卡面严格同源: 结算用引擎的 CalculatedDamageVar 重载(它会按当前 multiplier 重算),

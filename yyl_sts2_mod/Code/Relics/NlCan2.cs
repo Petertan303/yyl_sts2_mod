@@ -67,8 +67,8 @@ public sealed class NlCan2 : yylRelicModel
         //    ⚠ 不能省略 —— 否则升级到 NlCan2 后金光不会被战斗事件钩子刷新 (回归)。
         await PowerCmd.Apply<CardGlowDriver>(choiceContext, new[] { Owner.Creature }, 1m, Owner.Creature, null);
 
-        // 心魔 buff 被赋予实体时: 发出奶龙的声音
-        yylAudio.PlaySfx(yylAudio.Sfx("nailong/nailong_voice.ogg"), 0.9f);
+        // 心魔 buff 被赋予实体时: 发出奶龙的声音（暂缓播放，待音效调整后恢复）
+        // yylAudio.PlaySfx(yylAudio.Sfx("nailong/nailong_voice.ogg"), 0.9f);
 
         // ★2026-11-18: 持有大瓶罐头 → 立绘变奶龙 (独立场景, 按格挡切换马步/立正姿势)。
         //   幂等: 控制器内部检测已安装则只刷新姿势; 视觉失败被 try/catch 吞掉, 不影响战斗。
@@ -78,7 +78,8 @@ public sealed class NlCan2 : yylRelicModel
         //   只给清单里有意象的卡 (雷/剑/拳/蛇/火/禅/金光) 播 Kenney CC0 短音, 纯数值牌不响,
         //   不像旧版按卡类型"每张牌都响"那样吵。挂自己身上即可 (驱动内判 Owner.Player 联机隔离)。
         await PowerCmd.Apply<CardSfxDriver>(choiceContext, new[] { Owner.Creature }, 1m, Owner.Creature, null);
-        yylAudio.PlaySfx("combat_start.mp3", 0.5f);
+        // 暂缓播放开战音效，待音效调整后恢复
+        // yylAudio.PlaySfx("combat_start.mp3", 0.5f);
 
         // 打上幂等标记 (最后挂: 中途异常也不会漏发)
         await PowerCmd.Apply<StarterSetup>(choiceContext, new[] { Owner.Creature }, 1m, Owner.Creature, null);

@@ -85,7 +85,9 @@ public sealed class CardSfxDriver : yylPowerModel
         if (Owner.Player == null || card.Owner != Owner.Player) return Task.CompletedTask;
 
         if (!CardSfx.TryGetValue(card.GetType(), out var sfx)) return Task.CompletedTask;
-        yylAudio.PlaySfx(sfx, Volume);
+        // 暂缓播放自定义音效，待音效素材调整完毕后恢复
+        // yylAudio.PlaySfx(sfx, Volume);
+        _ = sfx;
         return Task.CompletedTask;
     }
 }

@@ -129,8 +129,9 @@ public class StanceVfxController(StanceVfxConfig cfg)
 
     private void PlayEnterSfx()
     {
-        if (cfg.EnterSfxPath != null)
-            yylAudio.PlaySfx(cfg.EnterSfxPath, 0.8f);
+        // 暂缓播放姿态进入音效，待音效调整后恢复
+        // if (cfg.EnterSfxPath != null)
+        //     yylAudio.PlaySfx(cfg.EnterSfxPath, 0.8f);
     }
 
     private void PlayScreenFlash()
@@ -150,8 +151,9 @@ public class StanceVfxController(StanceVfxConfig cfg)
     private void StartAmbience()
     {
         if (cfg.AmbienceLoopPath == null) return;
-        _ambiencePath = cfg.AmbienceLoopPath;
-        yylAudio.PlayLooped(_ambiencePath, 0.45f);
+        // 暂缓播放姿态循环环境音，待音效调整后恢复
+        // _ambiencePath = cfg.AmbienceLoopPath;
+        // yylAudio.PlayLooped(_ambiencePath, 0.45f);
     }
 
     private void StopAmbience()

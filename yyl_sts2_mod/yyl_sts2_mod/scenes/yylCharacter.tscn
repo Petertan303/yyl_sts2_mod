@@ -1,4 +1,4 @@
-[gd_scene load_steps=45 format=3 uid="uid://dcdog164novx1"]
+[gd_scene load_steps=61 format=3 uid="uid://dcdog164novx1"]
 
 [ext_resource type="Texture2D" uid="uid://xxpiv5nlluto" path="res://yyl_sts2_mod/images/charui/yyl.png" id="1_cwhfs"]
 [ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/idle2.png" id="idle2"]
@@ -32,6 +32,22 @@
 [ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/die6.png" id="die6"]
 [ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/die7.png" id="die7"]
 [ext_resource type="Texture2D" uid="uid://ur5s1botqstc" path="res://yyl_sts2_mod/images/charui/fallen.png" id="5_g6fdc"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/skyfire1.png" id="skyfire1"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/skyfire2.png" id="skyfire2"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/skyfire3.png" id="skyfire3"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/skyfire4.png" id="skyfire4"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/skyfire5.png" id="skyfire5"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/skyfire6.png" id="skyfire6"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/skyfire7.png" id="skyfire7"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/skyfire8.png" id="skyfire8"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy1.png" id="heavy1"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy2.png" id="heavy2"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy3.png" id="heavy3"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy4.png" id="heavy4"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy5.png" id="heavy5"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy6.png" id="heavy6"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy7.png" id="heavy7"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy8.png" id="heavy8"]
 [ext_resource type="Texture2D" uid="uid://0ec3eynyimq4" path="res://yyl_sts2_mod/images/ui/shadow_oval.png" id="11_shdw"]
 [ext_resource type="Texture2D" uid="uid://cqy3tsku472er" path="res://yyl_sts2_mod/images/pets/snake_flower_miss.png" id="12_pet"]
 [ext_resource type="Texture2D" uid="uid://qkm2y35sq7cc" path="res://yyl_sts2_mod/images/ui/contact_shadow_mul.png" id="13_cshdw"]
@@ -215,6 +231,120 @@ animations = [{
 "loop": true,
 "name": &"idle_loop",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("skyfire1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("skyfire2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("skyfire3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("skyfire4")
+}],
+"loop": false,
+"name": &"sky_fire_raise",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("skyfire4")
+}],
+"loop": true,
+"name": &"sky_fire_charge",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("skyfire5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("skyfire6")
+}, {
+"duration": 2.2,
+"texture": ExtResource("skyfire7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("skyfire8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cwhfs")
+}],
+"loop": false,
+"name": &"sky_fire_release",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("heavy1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy3")
+}, {
+"duration": 1.2,
+"texture": ExtResource("heavy4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy6")
+}, {
+"duration": 2.0,
+"texture": ExtResource("heavy7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cwhfs")
+}],
+"loop": false,
+"name": &"heavy_attack",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("heavy1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy4")
+}],
+"loop": false,
+"name": &"heavy_attack_charge",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("heavy5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy6")
+}, {
+"duration": 2.0,
+"texture": ExtResource("heavy7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("heavy8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cwhfs")
+}],
+"loop": false,
+"name": &"heavy_attack_slash",
+"speed": 13.0
 }]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gbody"]

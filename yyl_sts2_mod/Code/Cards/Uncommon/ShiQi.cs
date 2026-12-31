@@ -69,6 +69,7 @@ public sealed class ShiQi(
             //   heavy_attack.mp3, 故 WithHitFx 不带音效避免重复。
             var finalDamage = FinalDamagePreview.ForCard(this, Owner, target, damage);
             var willKill = finalDamage >= (target.CurrentHp + target.Block);
+            yylAnim.PlayCustom(Owner.Creature, yylAnim.HeavyAttack, returnToIdle: true);
             string hitFx;
             if (willKill)
             {

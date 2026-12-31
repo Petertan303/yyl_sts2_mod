@@ -78,6 +78,18 @@ public sealed class SkyFire(
     /// <summary>每档消耗的炁量 —— 与生生不息同款, multiplier = floor(当前炁 / 3)。</summary>
     public const int QiPerStack = 3;
 
+    /// <summary>卡牌打出瞬间（聚光灯亮起前）的举手起势动画名。</summary>
+    public const string RaiseAnimName = "sky_fire_raise";
+
+    /// <summary>蓄力期间高举双拳定格的专属帧动画名（在 yylCharacter.tscn 中配置）。</summary>
+    public const string ChargeAnimName = "sky_fire_charge";
+
+    /// <summary>落击瞬间俯身猛砸并恢复原状的释放帧动画名。</summary>
+    public const string ReleaseAnimName = "sky_fire_release";
+
+    /// <summary>举手起势时长（4 帧 @ 12 FPS ≈ 0.33s），在聚光灯渐亮前完成举手。</summary>
+    public const float RaiseAnimDuration = 0.33f;
+
     public SkyFire() : this(2, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies)
     {
         // ★2026-11-16 重做数值(用户定调): 每 1 点炁 6 → 9 伤 改为 每 3 点炁 4 → 6 伤。
@@ -123,36 +135,67 @@ public sealed class SkyFire(
             阶段四 地表火爆: 落击后固定 0.3s, NFireBurstVfx(放大)原地爆开。
             (肾上腺素聚炁特效已按实测反馈移除 —— 风格不合。) */
 
-        // 阶段一: 聚光灯 ×3 层叠加 (单层偏淡, 原版即如此; 实测反馈加多层), 固定屏幕位。
-        yylVfx.Spotlight(preDelay + 0.5f);
-        yylVfx.Spotlight(preDelay + 0.5f);
-        yylVfx.Spotlight(preDelay + 0.5f);
-
-        const float rippleAt = 0.4f;
-        const float skyFlareAt = 0.9f;
-
-        // 阶段一点五: 呼唤波纹 (灵魂异鱼「呼唤」同款, 2026-09-30) —— 打出后 0.4s 起纹,
-        // 与聚光灯/天降火光并行, 围绕施法者蓄力。时长盖住整个前摇, 落击前收回。
-        await Cmd.Wait(rippleAt);
-        yylVfx.BeckonRipple(Owner.Creature, lifeSeconds: preDelay, sizeFactor: 1.6f);
-
-        await Cmd.Wait(skyFlareAt - rippleAt);
-
-        // 阶段二 (确保落击前至少 0.4s 天际光斑已经亮起)
-        if (preDelay > skyFlareAt + 0.4f)
+        // 阶段零（聚光灯开始之前）：打出瞬间立刻举起双拳模仿天火卡面姿势；
+        // 随后切入高举定格（sky_fire_charge），覆盖整个聚光灯变亮与蓄力前摇；
+        // 落击瞬间俯身双拳猛砸（sky_fire_release）并自动恢复 idle_loop。
+        // 奶龙变身等无此动画的场景会静默跳过，try/finally 保证异常时也能归位待机。
+        var playingCustom = yylAnim.PlayCustom(Owner.Creature, RaiseAnimName, returnToIdle: false);
+        try
         {
-            foreach (var enemy in enemies)
+            if (playingCustom)
             {
-                yylVfx.BurstOneShot(
-                    enemy, "vfx/missile/vfx_missile_sky_flare",
-                    lifeSeconds: preDelay - skyFlareAt + 1.5f, raiseFraction: 1.4f);
+                await Cmd.Wait(RaiseAnimDuration);
+                yylAnim.PlayCustom(Owner.Creature, ChargeAnimName, returnToIdle: false);
+            }
+            else
+            {
+                playingCustom = yylAnim.PlayCustom(Owner.Creature, ChargeAnimName, returnToIdle: false);
+            }
+
+            // 阶段一: 聚光灯 ×3 层叠加 (单层偏淡, 原版即如此; 实测反馈加多层), 固定屏幕位。
+            yylVfx.Spotlight(preDelay + 0.5f);
+            yylVfx.Spotlight(preDelay + 0.5f);
+            yylVfx.Spotlight(preDelay + 0.5f);
+
+            const float rippleAt = 0.4f;
+            const float skyFlareAt = 0.9f;
+
+            // 阶段一点五: 呼唤波纹 (灵魂异鱼「呼唤」同款, 2026-09-30) —— 打出后 0.4s 起纹,
+            // 与聚光灯/天降火光并行, 围绕施法者蓄力。时长盖住整个前摇, 落击前收回。
+            await Cmd.Wait(rippleAt);
+            yylVfx.BeckonRipple(Owner.Creature, lifeSeconds: preDelay, sizeFactor: 1.6f);
+
+            await Cmd.Wait(skyFlareAt - rippleAt);
+
+            // 阶段二 (确保落击前至少 0.4s 天际光斑已经亮起)
+            if (preDelay > skyFlareAt + 0.4f)
+            {
+                foreach (var enemy in enemies)
+                {
+                    yylVfx.BurstOneShot(
+                        enemy, "vfx/missile/vfx_missile_sky_flare",
+                        lifeSeconds: preDelay - skyFlareAt + 1.5f, raiseFraction: 1.4f);
+                }
+            }
+
+            // 等满整个前摇 (聚光灯由 yylVfx 自管生命周期, 含淡出)。
+            if (preDelay > skyFlareAt)
+            {
+                await Cmd.Wait(preDelay - skyFlareAt);
+            }
+
+            // 阶段三（落击瞬间）：俯身双手猛砸并自动恢复 idle_loop。
+            if (playingCustom)
+            {
+                if (!yylAnim.PlayCustom(Owner.Creature, ReleaseAnimName, returnToIdle: true))
+                    yylAnim.ReturnToIdle(Owner.Creature);
+                playingCustom = false;
             }
         }
-
-        // 等满整个前摇 (聚光灯由 yylVfx 自管生命周期, 含淡出)。
-        if (preDelay > skyFlareAt)
+        finally
         {
-            await Cmd.Wait(preDelay - skyFlareAt);
+            if (playingCustom)
+                yylAnim.ReturnToIdle(Owner.Creature);
         }
 
         // 阶段三: 落击瞬间: 每个敌人同时获得自上而下的重击特效 (手动实例化以放大), 与伤害同步。

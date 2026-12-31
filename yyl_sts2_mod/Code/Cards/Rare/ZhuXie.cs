@@ -107,6 +107,9 @@ public sealed class ZhuXie(
         // 目标被斩杀后, 处决其他所有达线 (≤ {Threshold} 点) 的敌人。
         if (!target.IsDead) return;
 
+        // 当且仅当成功击杀敌人时，触发双手高举力劈华山重击动作伴随处决演出。
+        yylAnim.PlayCustom(Owner.Creature, yylAnim.HeavyAttack, returnToIdle: true);
+
         // ★★ 关键: 必须在 Kill **之前**抓好坐标。
         //   CreatureCmd.Kill → RemoveCreatureNode 会把 NCreature 节点移除, 之后
         //   NGrandFinaleImpactVfx.Create(creature) 里GetCreatureNode 返回 null ⇒ 特效不播。

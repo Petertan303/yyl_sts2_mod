@@ -14,8 +14,85 @@ public static class yylAnim
     public const string Cast = "Cast";
     public const string Hit = "Hit";
     public const string Dead = "Dead";
+    public const string IdleLoop = "idle_loop";
+    public const string HeavyAttack = "heavy_attack";
+    public const string HeavyAttackCharge = "heavy_attack_charge";
+    public const string HeavyAttackSlash = "heavy_attack_slash";
 
     private static readonly SpireField<Creature, Color?> OriginalTint = new(() => null);
+
+    /// <summary>
+    ///     播放自定义帧动画（如卡牌专属蓄力/释放动作）。
+    ///     <para>
+    ///         - 仅操作 <see cref="AnimatedSprite2D"/>；若当前立绘场景（如大瓶罐头奶龙变身）
+    ///           没有该动画，则尝试 <paramref name="fallbackAnim"/>，仍没有则静默返回 <c>false</c>。<br/>
+    ///         - <paramref name="returnToIdle"/> 为 <c>true</c> 且动画非循环时，播完自动切回
+    ///           <see cref="IdleLoop"/>；蓄力类循环/定格动画请传 <c>false</c>，结束后手动切释放或调用
+    ///           <see cref="ReturnToIdle"/>。
+    ///     </para>
+    /// </summary>
+    public static bool PlayCustom(
+        Creature creature,
+        string animName,
+        bool returnToIdle = true,
+        string? fallbackAnim = null)
+    {
+        try
+        {
+            var sprite = FindSprite(creature);
+            var frames = sprite?.SpriteFrames;
+            if (sprite == null || frames == null) return false;
+
+            string? targetAnim = null;
+            if (!string.IsNullOrEmpty(animName) && frames.HasAnimation(animName))
+                targetAnim = animName;
+            else if (!string.IsNullOrEmpty(fallbackAnim) && frames.HasAnimation(fallbackAnim))
+                targetAnim = fallbackAnim;
+
+            if (targetAnim == null) return false;
+
+            sprite.Play(targetAnim);
+
+            if (returnToIdle && !frames.GetAnimationLoop(targetAnim))
+            {
+                var played = targetAnim;
+                void OnFinished()
+                {
+                    if (!GodotObject.IsInstanceValid(sprite)) return;
+                    sprite.AnimationFinished -= OnFinished;
+                    if (sprite.Animation == played && sprite.SpriteFrames?.HasAnimation(IdleLoop) == true)
+                        sprite.Play(IdleLoop);
+                }
+
+                sprite.AnimationFinished += OnFinished;
+            }
+
+            return true;
+        }
+        catch (System.Exception ex)
+        {
+            MainFile.Logger.Warn($"[yylAnim] 播放自定义动画 '{animName}' 失败: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>将角色帧动画切回默认待机动画（<see cref="IdleLoop"/>）。</summary>
+    public static void ReturnToIdle(Creature creature)
+    {
+        try
+        {
+            var sprite = FindSprite(creature);
+            if (sprite != null && GodotObject.IsInstanceValid(sprite)
+                && sprite.SpriteFrames?.HasAnimation(IdleLoop) == true)
+            {
+                sprite.Play(IdleLoop);
+            }
+        }
+        catch (System.Exception ex)
+        {
+            MainFile.Logger.Warn($"[yylAnim] 恢复待机动画失败: {ex.Message}");
+        }
+    }
 
     public static Task TriggerAttack(CardModel card) =>
         TriggerAttack(card.Owner.Creature, card.Owner.Character.AttackAnimDelay);
