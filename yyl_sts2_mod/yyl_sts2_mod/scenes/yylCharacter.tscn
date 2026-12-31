@@ -1,4 +1,4 @@
-[gd_scene load_steps=61 format=3 uid="uid://dcdog164novx1"]
+[gd_scene load_steps=63 format=3 uid="uid://dcdog164novx1"]
 
 [ext_resource type="Texture2D" uid="uid://xxpiv5nlluto" path="res://yyl_sts2_mod/images/charui/yyl.png" id="1_cwhfs"]
 [ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/idle2.png" id="idle2"]
@@ -48,6 +48,8 @@
 [ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy6.png" id="heavy6"]
 [ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy7.png" id="heavy7"]
 [ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/heavy8.png" id="heavy8"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/rebirth_pose.png" id="rebirth_pose"]
+[ext_resource type="Texture2D" path="res://yyl_sts2_mod/images/charui/rebirth_ascend.png" id="rebirth_ascend"]
 [ext_resource type="Texture2D" uid="uid://0ec3eynyimq4" path="res://yyl_sts2_mod/images/ui/shadow_oval.png" id="11_shdw"]
 [ext_resource type="Texture2D" uid="uid://cqy3tsku472er" path="res://yyl_sts2_mod/images/pets/snake_flower_miss.png" id="12_pet"]
 [ext_resource type="Texture2D" uid="uid://qkm2y35sq7cc" path="res://yyl_sts2_mod/images/ui/contact_shadow_mul.png" id="13_cshdw"]
@@ -345,6 +347,31 @@ animations = [{
 "loop": false,
 "name": &"heavy_attack_slash",
 "speed": 13.0
+}, {
+"frames": [{
+"duration": 3.5,
+"texture": ExtResource("rebirth_pose")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cwhfs")
+}],
+"loop": false,
+"name": &"rebirth_enter",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": ExtResource("rebirth_pose")
+}, {
+"duration": 4.0,
+"texture": ExtResource("rebirth_ascend")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_cwhfs")
+}],
+"loop": false,
+"name": &"rebirth_ascend",
+"speed": 8.0
 }]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gbody"]

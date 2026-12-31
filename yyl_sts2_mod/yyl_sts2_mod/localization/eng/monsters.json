@@ -1,3 +1,13 @@
 {
-  "YYL_STS2_MOD-SNAKE_FLOWER_MISS_PET.name": "Snake Flower Miss"
+  "YYL_STS2_MOD-SNAKE_FLOWER_MISS_PET.name": "Snake Flower Miss",
+  "YYL_STS2_MOD-YELLOW_ONE.name": "The Yellow One",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.NA_QI.title": "Gather",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.LIAO_ZHANG.title": "Swipe",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.TU_QI.title": "Exhale",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.TUN_JIN.title": "Goldfeast",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.LIN_GUANG.title": "Scale Glow",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.PU_SHI.title": "Pounce",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.TUN_GUANG.title": "Swallow Light",
+  "YYL_STS2_MOD-FAKE_YILIN.name": "Fake Yilin",
+  "YYL_STS2_MOD-FAKE_YILIN.moves.PLAY_PLAN.title": "Play Cards"
 }

@@ -148,5 +148,22 @@
   "YYL_STS2_MOD-EMPATHY.title": "Empathy",
   "YYL_STS2_MOD-EMPATHY.description": "Whenever a [gold]Nailong[/gold] gains [gold]Block[/gold], gain {Amount} times that much [gold]Block[/gold].",
   "YYL_STS2_MOD-EMPATHY.smartDescription": "Gain {Amount} times that Block when a Nailong gains Block.",
-  "YYL_STS2_MOD-STANCE_TIP.smartDescription": "Only one [gold]Stance[/gold] can be active at a time. Entering a new [gold]Stance[/gold] leaves the current one."
+  "YYL_STS2_MOD-STANCE_TIP.smartDescription": "Only one [gold]Stance[/gold] can be active at a time. Entering a new [gold]Stance[/gold] leaves the current one.",
+  "YYL_STS2_MOD-BOSS_QI.title": "Qi (The Yellow One)",
+  "YYL_STS2_MOD-BOSS_QI.description": "The Yellow One's hoarded Qi. Exhale and Swallow Light spend all of it for bonus damage.",
+  "YYL_STS2_MOD-BOSS_QI.smartDescription": "The Yellow One's hoarded Qi. Exhale and Swallow Light spend all of it for bonus damage.",
+  "YYL_STS2_MOD-BOSS_AEGIS.title": "Golden Aegis (The Yellow One)",
+  "YYL_STS2_MOD-BOSS_AEGIS.description": "Each stack reduces damage taken by 1. At the start of its turn, loses stacks equal to the most stacks used to absorb a single hit last turn. If a single hit exceeds its stacks, the golden shell shatters: clears its Golden Aegis and Qi.",
+  "YYL_STS2_MOD-BOSS_AEGIS.smartDescription": "Each stack reduces damage taken by 1. At the start of its turn, loses stacks equal to the most stacks used to absorb a single hit last turn. If a single hit exceeds its stacks, the golden shell shatters: clears its Golden Aegis and Qi.",
+  "YYL_STS2_MOD-SWALLOW_GOLD.title": "Goldfeast",
+  "YYL_STS2_MOD-SWALLOW_GOLD.description": "Whenever your [gold]Golden Aegis[/gold] absorbs damage from its attacks, it gains that much [gold]Qi[/gold].",
+  "YYL_STS2_MOD-SWALLOW_GOLD.smartDescription": "Whenever your [gold]Golden Aegis[/gold] absorbs damage from its attacks, it gains that much [gold]Qi[/gold].",
+  "YYL_STS2_MOD-FAKE_PREVIEW.header": "Next turn preview",
+  "YYL_STS2_MOD-FAKE_PREVIEW.damage": "Damage",
+  "YYL_STS2_MOD-FAKE_PREVIEW.block": "Block",
+  "YYL_STS2_MOD-FAKE_PREVIEW.debuff": "Debuff",
+  "YYL_STS2_MOD-FAKE_PREVIEW.buff": "Buff",
+  "YYL_STS2_MOD-FAKE_PREVIEW.vulnerable": "Vulnerable",
+  "YYL_STS2_MOD-FAKE_PREVIEW.aegis": "Golden Aegis",
+  "YYL_STS2_MOD-FAKE_PREVIEW.none": "—"
 }

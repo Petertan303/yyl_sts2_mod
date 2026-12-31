@@ -71,8 +71,25 @@ public class yylModel() : CustomSingletonModel(HookType.Combat)
             await PowerCmd.Remove(ward);
         }
 
+        var rebirthStage = mutable switch
+        {
+            RebirthStanceThree => 3,
+            RebirthStanceTwo => 2,
+            RebirthStanceOne => 1,
+            _ => 0
+        };
+
         yylAnim.ResetStanceTint(player.Creature);
-        await yylAnim.PlayStanceTransition(player.Creature, mutable.BodyTint);
+        if (rebirthStage > 0)
+        {
+            // 逆生一/二/三重：改由专属着色器 + 转变波纹 + 聚气/飞升动作呈现，不再叠加旧 BodyTint。
+            Code.Vfx.RebirthStanceVfx.ApplyStage(player.Creature, rebirthStage);
+        }
+        else
+        {
+            Code.Vfx.RebirthStanceVfx.Clear(player.Creature);
+            await yylAnim.PlayStanceTransition(player.Creature, mutable.BodyTint);
+        }
         await yylHook.OnStanceChange(ctx, player, current ?? yylModelDb.yylStance<NoStance>(), mutable);
 
         // 把「当前姿态」同步成一个独立于能力栏的常驻标签 (UI/StanceTagIndicator)：进入/退出/切换姿态时
@@ -91,6 +108,7 @@ public class yylModel() : CustomSingletonModel(HookType.Combat)
         foreach (var player in state.Players)
         {
             ActiveStance[player] = yylModelDb.yylStance<NoStance>();
+            Code.Vfx.RebirthStanceVfx.Clear(player.Creature);
             yylAnim.ResetStanceTint(player.Creature);
         }
         return Task.CompletedTask;
@@ -114,6 +132,7 @@ public class yylModel() : CustomSingletonModel(HookType.Combat)
                 GD.PushError($"[yyl] AfterCombatEnd stance cleanup failed: {e}");
             }
             ActiveStance[player] = yylModelDb.yylStance<NoStance>();
+            Code.Vfx.RebirthStanceVfx.Clear(player.Creature);
             yylAnim.ResetStanceTint(player.Creature);
         }
         StanceTagUI.Reset();

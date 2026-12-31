@@ -1,3 +1,13 @@
 {
-  "YYL_STS2_MOD-SNAKE_FLOWER_MISS_PET.name": "蛇花小姐"
+  "YYL_STS2_MOD-SNAKE_FLOWER_MISS_PET.name": "蛇花小姐",
+  "YYL_STS2_MOD-YELLOW_ONE.name": "黄色生物·本尊",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.NA_QI.title": "纳气",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.LIAO_ZHANG.title": "撩掌",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.TU_QI.title": "吐气",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.TUN_JIN.title": "噬金",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.LIN_GUANG.title": "鳞光",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.PU_SHI.title": "扑食",
+  "YYL_STS2_MOD-YELLOW_ONE.moves.TUN_GUANG.title": "吞光",
+  "YYL_STS2_MOD-FAKE_YILIN.name": "假伊林",
+  "YYL_STS2_MOD-FAKE_YILIN.moves.PLAY_PLAN.title": "出牌"
 }

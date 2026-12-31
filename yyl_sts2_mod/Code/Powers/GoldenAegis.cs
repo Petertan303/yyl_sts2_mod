@@ -54,6 +54,13 @@ public class GoldenAegis : yylPowerModel
         return value;
     }
 
+    /// <summary>
+    ///     只读查看本次命中被金光抵挡的掉血量（不消费），供敌方「噬金」读取。
+    ///     每次 ModifyHpLostAfterOstyLate 开头会清空旧值，因此不会跨命中残留。
+    /// </summary>
+    public decimal PeekLastEnemyAttackPrevented(Creature? dealer)
+        => dealer != null && ReferenceEquals(dealer, _lastEnemyAttackDealer) ? _lastEnemyAttackPrevented : 0m;
+
     // ★2026-11-29 重写记账方式: 旧版用 BeforeDamageReceived 清草稿 + AfterDamageReceived
     //   入账, 但引擎当前调用顺序是 ModifyHpLostAfterOstyLate(写草稿) → BeforeDamageReceived
     //   (清草稿) → AfterDamageReceived(读草稿=0), 导致账本永远是 0、金光从不扣层 (实测日志证实)。
@@ -143,6 +150,10 @@ public class GoldenAegis : yylPowerModel
         //     伊林自身的燃炁仍走 yylCmd.LoseHp → LoseHpInternal, 不经过 Hook.ModifyHpLost,
         //     真实掉血不受影响。
         if (dealer != null && dealer.Side == Owner.Side && dealer != Owner) return amount;
+
+        // 每次命中先清空上一击的「敌方攻击被抵挡」记录，避免未走到下方赋值分支时被「噬金」读到旧值。
+        _lastEnemyAttackDealer = null;
+        _lastEnemyAttackPrevented = 0m;
 
         // 基础每层减伤 1 点 (2026-09-21 用户定调: 2 太强); 「守势」会再往上加 (每层 +1)。
         var perStack = 1m + (Owner.GetPower<ShouShi>()?.Amount ?? 0m);

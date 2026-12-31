@@ -148,5 +148,22 @@
   "YYL_STS2_MOD-LEFT_OF_SANITY.smartDescription": "每回合前{Amount}张失炁牌生效两次，只失一次炁。",
   "YYL_STS2_MOD-EMPATHY.title": "共情",
   "YYL_STS2_MOD-EMPATHY.description": "每当[gold]奶龙[/gold]获得[gold]格挡[/gold]时，你获得其{Amount}倍的[gold]格挡[/gold]。",
-  "YYL_STS2_MOD-EMPATHY.smartDescription": "奶龙获得格挡时，你获得其{Amount}倍格挡。"
+  "YYL_STS2_MOD-EMPATHY.smartDescription": "奶龙获得格挡时，你获得其{Amount}倍格挡。",
+  "YYL_STS2_MOD-BOSS_QI.title": "炁（本尊）",
+  "YYL_STS2_MOD-BOSS_QI.description": "本尊蓄积的炁。吐气 / 吞光会消耗全部炁来造成更高伤害。",
+  "YYL_STS2_MOD-BOSS_QI.smartDescription": "本尊蓄积的炁。吐气 / 吞光会消耗全部炁来造成更高伤害。",
+  "YYL_STS2_MOD-BOSS_AEGIS.title": "金光护体（本尊）",
+  "YYL_STS2_MOD-BOSS_AEGIS.description": "每层使受到的伤害降低1点。自身回合开始时，失去等同于上回合单次受击最多抵挡层数的层数。单次伤害超过层数时金身被打穿：清空金光与炁。",
+  "YYL_STS2_MOD-BOSS_AEGIS.smartDescription": "每层使受到的伤害降低1点。自身回合开始时，失去等同于上回合单次受击最多抵挡层数的层数。单次伤害超过层数时金身被打穿：清空金光与炁。",
+  "YYL_STS2_MOD-SWALLOW_GOLD.title": "噬金",
+  "YYL_STS2_MOD-SWALLOW_GOLD.description": "每当你的[gold]金光护体[/gold]抵挡它的攻击伤害，它获得等量点数的[gold]炁[/gold]。",
+  "YYL_STS2_MOD-SWALLOW_GOLD.smartDescription": "每当你的[gold]金光护体[/gold]抵挡它的攻击伤害，它获得等量点数的[gold]炁[/gold]。",
+  "YYL_STS2_MOD-FAKE_PREVIEW.header": "下回合预演",
+  "YYL_STS2_MOD-FAKE_PREVIEW.damage": "伤害",
+  "YYL_STS2_MOD-FAKE_PREVIEW.block": "格挡",
+  "YYL_STS2_MOD-FAKE_PREVIEW.debuff": "减益",
+  "YYL_STS2_MOD-FAKE_PREVIEW.buff": "强化",
+  "YYL_STS2_MOD-FAKE_PREVIEW.vulnerable": "易伤",
+  "YYL_STS2_MOD-FAKE_PREVIEW.aegis": "金光",
+  "YYL_STS2_MOD-FAKE_PREVIEW.none": "—"
 }
